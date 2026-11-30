@@ -1086,7 +1086,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3234814875642991172}
   m_Layer: 0
-  m_Name: JumpMap
+  m_Name: Jump_Map_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

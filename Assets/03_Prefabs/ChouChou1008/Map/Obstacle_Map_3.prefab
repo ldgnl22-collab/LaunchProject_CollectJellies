@@ -3836,7 +3836,7 @@ GameObject:
   m_Component:
   - component: {fileID: 47886872309951428}
   m_Layer: 0
-  m_Name: Obstacle Avoidance Map
+  m_Name: Obstacle_Map_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

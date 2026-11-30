@@ -4654,7 +4654,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4095483296067554044}
   m_Layer: 0
-  m_Name: Inversion + Jump Map
+  m_Name: Flip_Jump_Map_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

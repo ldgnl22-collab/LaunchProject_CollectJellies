@@ -3213,7 +3213,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5779452115062468251}
   m_Layer: 6
-  m_Name: Left-Right Movement Map
+  m_Name: BlackOut_Map_3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
