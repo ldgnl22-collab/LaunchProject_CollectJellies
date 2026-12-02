@@ -132,6 +132,7 @@ public class GameSceneUI : MonoBehaviour
 
         if (_windowManager != null)
         {
+            _windowManager.HideLoading();
             _windowManager.ShowWindow(EWindowType.InGame);
         }
 
@@ -557,7 +558,15 @@ public class GameSceneUI : MonoBehaviour
         */
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (_windowManager != null)
+        {
+            _windowManager.LoadSceneWithLoading(sceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(sceneName);
+        }
     }
 
     private void NextStage()
@@ -576,7 +585,15 @@ public class GameSceneUI : MonoBehaviour
             UIManager.Instance.SelectStageAndDifficulty(nextStage, UIManager.Instance.ECurDifficultyType);
         }
 
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (_windowManager != null)
+        {
+            _windowManager.LoadSceneWithLoading(sceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(sceneName);
+        }
     }
 
     private void GoToLobby()
@@ -593,7 +610,14 @@ public class GameSceneUI : MonoBehaviour
         */
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene("01_Lobby");
+        if (_windowManager != null)
+        {
+            _windowManager.LoadSceneWithLoading("01_Lobby");
+        }
+        else
+        {
+            SceneManager.LoadScene("01_Lobby");
+        }
     }
 }
 

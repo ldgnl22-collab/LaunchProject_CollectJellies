@@ -107,6 +107,8 @@ public class LobbySceneUI : MonoBehaviour
     [Header("7. Stage Confirm & Notice Popup UI (All Image)")]
     [SerializeField] private Image _confirmPopupBG;
     [SerializeField] private Image _confirmMsgImg;
+    [SerializeField] private Text _confirmStageTitleTxt;
+    [SerializeField] private Text _confirmStageDescTxt;
     [SerializeField] private Image _yesBtnImg;
     [SerializeField] private Button _yesBtn;
     [SerializeField] private Image _noBtnImg;
@@ -137,13 +139,13 @@ public class LobbySceneUI : MonoBehaviour
     {
         if (_popupManager != null)
         {
-            _windowManager.HideLoading();
             _popupManager.HideAllPopups();
         }
 
         bool isControlInit = UIManager.Instance != null && UIManager.Instance.IsControlInitialized();
         if (_windowManager != null)
         {
+            _windowManager.HideLoading();
             _windowManager.ShowWindow(isControlInit ? EWindowType.Lobby : EWindowType.ControlSelect);
         }
 
@@ -358,7 +360,11 @@ public class LobbySceneUI : MonoBehaviour
 
         if (_stageStartBtn != null)
         {
-            _stageStartBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.StageConfirm));
+            _stageStartBtn.onClick.AddListener(() =>
+            {
+                UpdateStageConfirmPopup(_selectedStageIndex);
+                _popupManager.ShowPopup(EPopupType.StageConfirm);
+            });
         }
 
         if (_yesBtn != null)
@@ -520,6 +526,72 @@ public class LobbySceneUI : MonoBehaviour
         }
     }
 
+    private void CacheConfirmPopupTexts()
+    {
+        if (_confirmPopupBG == null)
+        {
+            return;
+        }
+
+        Transform back = _confirmPopupBG.transform.Find("CJ_Back");
+        if (back == null)
+        {
+            return;
+        }
+
+        if (_confirmStageTitleTxt == null)
+        {
+            Transform titlePlaque = back.Find("CJ_Button_Yellow");
+            if (titlePlaque != null)
+            {
+                _confirmStageTitleTxt = titlePlaque.GetComponentInChildren<Text>(true);
+            }
+        }
+
+        if (_confirmStageDescTxt == null)
+        {
+            Transform descObj = back.Find("CJ_Text");
+            if (descObj != null)
+            {
+                _confirmStageDescTxt = descObj.GetComponent<Text>();
+            }
+        }
+    }
+
+    private void UpdateStageConfirmPopup(int stageIndex)
+    {
+        CacheConfirmPopupTexts();
+
+        int stageNum = stageIndex + 1;
+        if (_confirmStageTitleTxt != null)
+        {
+            _confirmStageTitleTxt.text = $"스테이지 {stageNum}";
+        }
+
+        if (_confirmStageDescTxt != null)
+        {
+            string desc;
+            if (stageIndex < 4)
+            {
+                desc = "기본 스테이지\n젤리를 모아 골인하세요!";
+            }
+            else if (stageIndex < 8)
+            {
+                desc = "점프 스테이지\n점프하여 높은 지형을 넘어가요!";
+            }
+            else if (stageIndex < 12)
+            {
+                desc = "중력 반전 스테이지\n중력을 바꿔 길을 찾아가세요!";
+            }
+            else
+            {
+                desc = "복합 스테이지\n점프와 중력 반전으로 도전하세요!";
+            }
+
+            _confirmStageDescTxt.text = desc;
+        }
+    }
+
     private void OnClickStageConfirmYes()
     {
         _popupManager.HidePopup(EPopupType.StageConfirm);
@@ -530,6 +602,13 @@ public class LobbySceneUI : MonoBehaviour
             UIManager.Instance.SelectStageAndDifficulty(_selectedStageIndex, _eCurDifficultyType);
         }
 
-        SceneManager.LoadScene("02_Game");
+        if (_windowManager != null)
+        {
+            _windowManager.LoadSceneWithLoading("02_Game");
+        }
+        else
+        {
+            SceneManager.LoadScene("02_Game");
+        }
     }
 }

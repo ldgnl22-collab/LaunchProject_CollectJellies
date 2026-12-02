@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary> 전체 화면(Window) 전환 및 로딩 화면을 관리하는 매니저 </summary>
@@ -17,7 +19,13 @@ public class WindowManager : MonoBehaviour
     [SerializeField] private Image _loadingGaugeImg;
 
     private EWindowType _eCurWindowType = EWindowType.None;
+    private bool _isLoadingScene = false;
     public EWindowType ECurWindowType => _eCurWindowType;
+
+    private void Awake()
+    {
+        HideLoading();
+    }
 
     /// <summary> 지정한 윈도우를 활성화하고 나머지 윈도우를 비활성화 </summary>
     public void ShowWindow(EWindowType windowType)
@@ -35,9 +43,13 @@ public class WindowManager : MonoBehaviour
     /// <summary> 로딩 화면 표시 </summary>
     public void ShowLoading()
     {
-        if (_loadingWindowObj != null && !_loadingWindowObj.activeSelf)
+        if (_loadingWindowObj != null)
         {
-            _loadingWindowObj.SetActive(true);
+            _loadingWindowObj.transform.SetAsLastSibling();
+            if (!_loadingWindowObj.activeSelf)
+            {
+                _loadingWindowObj.SetActive(true);
+            }
         }
     }
 
@@ -57,5 +69,60 @@ public class WindowManager : MonoBehaviour
         {
             _loadingWindowObj.SetActive(false);
         }
+    }
+
+    /// <summary> 로딩 화면과 함께 지정한 씬으로 비동기 전환 </summary>
+    public void LoadSceneWithLoading(string sceneName)
+    {
+        if (_isLoadingScene || string.IsNullOrEmpty(sceneName))
+        {
+            return;
+        }
+
+        StartCoroutine(CoLoadScene(sceneName));
+    }
+
+    private IEnumerator CoLoadScene(string sceneName)
+    {
+        _isLoadingScene = true;
+        Time.timeScale = 1f;
+
+        ShowLoading();
+        SetLoadingProgress(0.1f);
+
+        AsyncOperation op = SceneManager.LoadSceneAsync(sceneName);
+        if (op == null)
+        {
+            _isLoadingScene = false;
+            SceneManager.LoadScene(sceneName);
+            yield break;
+        }
+
+        op.allowSceneActivation = false;
+
+        float progress = 0.1f;
+        while (op.progress < 0.9f)
+        {
+            progress = Mathf.MoveTowards(progress, op.progress, Time.unscaledDeltaTime);
+            SetLoadingProgress(progress);
+            yield return null;
+        }
+
+        while (progress < 1f)
+        {
+            progress = Mathf.MoveTowards(progress, 1f, Time.unscaledDeltaTime * 2f);
+            SetLoadingProgress(progress);
+            yield return null;
+        }
+
+        SetLoadingProgress(1f);
+        op.allowSceneActivation = true;
+
+        while (!op.isDone)
+        {
+            yield return null;
+        }
+
+        _isLoadingScene = false;
     }
 }
