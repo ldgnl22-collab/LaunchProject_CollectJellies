@@ -55,52 +55,13 @@ public class TitleSceneUI : MonoBehaviour
         }
         */
 
-        StartCoroutine(CoLoadLobby());
-    }
-
-    private System.Collections.IEnumerator CoLoadLobby()
-    {
         if (_windowManager != null)
         {
-            _windowManager.ShowLoading();
-            _windowManager.SetLoadingProgress(0.1f);
+            _windowManager.LoadSceneWithLoading("01_Lobby");
         }
-
-        AsyncOperation op = SceneManager.LoadSceneAsync("01_Lobby");
-        if (op == null)
+        else
         {
             SceneManager.LoadScene("01_Lobby");
-            yield break;
         }
-
-        op.allowSceneActivation = false;
-
-        float progress = 0.1f;
-        while (op.progress < 0.9f)
-        {
-            progress = Mathf.MoveTowards(progress, op.progress, Time.deltaTime);
-            if (_windowManager != null)
-            {
-                _windowManager.SetLoadingProgress(progress);
-            }
-            yield return null;
-        }
-
-        while (progress < 1f)
-        {
-            progress = Mathf.MoveTowards(progress, 1f, Time.deltaTime * 2f);
-            if (_windowManager != null)
-            {
-                _windowManager.SetLoadingProgress(progress);
-            }
-            yield return null;
-        }
-
-        if (_windowManager != null)
-        {
-            _windowManager.HideLoading();
-        }
-
-        op.allowSceneActivation = true;
     }
 }

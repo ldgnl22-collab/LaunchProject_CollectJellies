@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 1918037297224773346}
   - component: {fileID: 2366322036625852667}
   - component: {fileID: 779122998578446587}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5890,7 +5890,7 @@ GameObject:
   - component: {fileID: 8510637399624770425}
   - component: {fileID: 3286378714809656644}
   - component: {fileID: 6759216173322628519}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10393,7 +10393,7 @@ GameObject:
   - component: {fileID: 97663714437840649}
   - component: {fileID: 3612927561281550166}
   - component: {fileID: 5129259312194178736}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11349,7 +11349,7 @@ GameObject:
   - component: {fileID: 8892954565561193177}
   - component: {fileID: 6575513786770826587}
   - component: {fileID: 9156199255969267671}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17891,7 +17891,7 @@ GameObject:
   - component: {fileID: 3394351571422262472}
   - component: {fileID: 8132419174269075655}
   - component: {fileID: 4091807091669477627}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}

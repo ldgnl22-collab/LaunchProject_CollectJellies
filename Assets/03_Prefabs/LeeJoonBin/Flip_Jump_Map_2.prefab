@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 1923837077034487040}
   - component: {fileID: 4187152485189908487}
   - component: {fileID: 4080444832396691757}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4091,7 +4091,7 @@ GameObject:
   - component: {fileID: 7563415290944534889}
   - component: {fileID: 9025344966618678533}
   - component: {fileID: 1959325618988270778}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5679,7 +5679,7 @@ GameObject:
   - component: {fileID: 7348687075023576966}
   - component: {fileID: 2566473152976810855}
   - component: {fileID: 1998996687573456123}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9516,7 +9516,7 @@ GameObject:
   - component: {fileID: 4019866935854628425}
   - component: {fileID: 5569143336484273418}
   - component: {fileID: 6784746470792101581}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10833,7 +10833,7 @@ GameObject:
   - component: {fileID: 651571859725452794}
   - component: {fileID: 6372714170415399093}
   - component: {fileID: 4731420245396656191}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11190,7 +11190,7 @@ GameObject:
   - component: {fileID: 1710343217440080032}
   - component: {fileID: 3075880544963588592}
   - component: {fileID: 7187520390607432097}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11907,7 +11907,7 @@ GameObject:
   - component: {fileID: 5517537200726186832}
   - component: {fileID: 8777094492357827094}
   - component: {fileID: 5521182371687481285}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12744,7 +12744,7 @@ GameObject:
   - component: {fileID: 3657897738862700183}
   - component: {fileID: 8395604188149321597}
   - component: {fileID: 6103206364920892613}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13146,7 +13146,7 @@ GameObject:
   - component: {fileID: 5401433614370490133}
   - component: {fileID: 8227137998150829856}
   - component: {fileID: 7930468314865343697}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14254,7 +14254,7 @@ GameObject:
   - component: {fileID: 6503825007098532282}
   - component: {fileID: 2778354280462779281}
   - component: {fileID: 2337708765119251657}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14611,7 +14611,7 @@ GameObject:
   - component: {fileID: 6503914142803875084}
   - component: {fileID: 9035956036805657870}
   - component: {fileID: 6741384150093485346}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14968,7 +14968,7 @@ GameObject:
   - component: {fileID: 3529750524822252008}
   - component: {fileID: 7152895809837557242}
   - component: {fileID: 3826123487027374184}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flip_JumpMap7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
