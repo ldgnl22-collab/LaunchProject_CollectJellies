@@ -21,6 +21,7 @@ public class MissionManager : MonoBehaviour
     private void Start()
     {
         Init();
+        SetDailyMissionData();
     }
     
     // 미션 텍스트 가져가기
@@ -111,6 +112,17 @@ public class MissionManager : MonoBehaviour
         }
     }
     
+    // 00시 체크 후 미션 초기화
+    private void SetDailyMissionData()
+    {
+        if (!GameManager.Instance.IsResetTriggered)
+        {
+            return;
+        }
+        
+        ResetMissionProgress();
+    }
+    
     // 모든 미션 진행도 초기화
     public void ResetMissionProgress()
     {
@@ -121,6 +133,8 @@ public class MissionManager : MonoBehaviour
         
         // 랜덤 일일 미션 3개 초기화
         SetDailyMissionData(3);
+        // 랜덤 미션 저장 (일일 미션 초기화 때 1회)
+        SaveRandomMissionProgress();
     }
 
     // 모든 미션 진행도 불러오기
@@ -129,6 +143,20 @@ public class MissionManager : MonoBehaviour
         for (int i = 0; i < _listMissionProgress.Count; i++)
         {
             _listMissionProgress[id].LoadProgress(isClear, progress);
+        }
+    }
+    
+    // 랜덤 미션 저장 (일일 미션 초기화 때 1회)
+    public void SaveRandomMissionProgress()
+    {
+        for (int i = 0; i < _listDailyMissionData.Count; i++)
+        {
+            GameManager.Instance.SaveMission(
+                i,
+                _listDailyMissionData[i].Id,
+                _listMissionProgress[_listDailyMissionData[i].Id - 1].IsClear,
+                _listMissionProgress[_listDailyMissionData[i].Id - 1].CurProgress
+            );
         }
     }
 
@@ -149,6 +177,8 @@ public class MissionManager : MonoBehaviour
     // 미션 n개 랜덤으로 주기
     public void SetDailyMissionData(int count)
     {
+        _listDailyMissionData.Clear();
+        
         if (count >= _listMissionData.Count)
         {
             count = _listMissionData.Count;
