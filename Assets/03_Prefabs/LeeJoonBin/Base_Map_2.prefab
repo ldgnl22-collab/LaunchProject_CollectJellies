@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 5063937158090756537}
   - component: {fileID: 634942662632113617}
   - component: {fileID: 2420888415071866876}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Base_Map
   m_TagString: Untagged
   m_Icon: {fileID: 0}

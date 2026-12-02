@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 5023584479524748835}
   - component: {fileID: 4442461415738045407}
   - component: {fileID: 3054116633671456876}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Obstacle_Map
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11568,7 +11568,7 @@ GameObject:
   - component: {fileID: 4481712577756623720}
   - component: {fileID: 905443689603308751}
   - component: {fileID: 2711092995538326879}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Obstacle_Map2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
