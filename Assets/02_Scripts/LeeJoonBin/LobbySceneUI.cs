@@ -137,6 +137,7 @@ public class LobbySceneUI : MonoBehaviour
     {
         if (_popupManager != null)
         {
+            _windowManager.HideLoading();
             _popupManager.HideAllPopups();
         }
 
