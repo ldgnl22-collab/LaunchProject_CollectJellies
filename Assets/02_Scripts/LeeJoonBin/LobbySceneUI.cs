@@ -17,6 +17,9 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image[] _arrControlLabelImg;
     [SerializeField] private Image _controlPreviewImg;
     [SerializeField] private Sprite[] _arrControlPreviewSprite;
+    [SerializeField] private Text _controlPreviewDescTxt;
+    [SerializeField] private Sprite _controlSelectedSprite;
+    [SerializeField] private Sprite _controlNormalSprite;
     [SerializeField] private Image _confirmBtnBG;
     [SerializeField] private Button _confirmBtn;
     [SerializeField] private Image _confirmLabelImg;
@@ -93,6 +96,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _sfxHandleImg;
     [SerializeField] private Image _controlChangeBtnImg;
     [SerializeField] private Button _controlChangeBtn;
+    [SerializeField] private Button[] _arrSettingControlBtn;
 
     [Header("6. Mission Popup UI (Mission & Gold use Text)")]
     [SerializeField] private Image _missionPopupBG;
@@ -143,6 +147,14 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         bool isControlInit = UIManager.Instance != null && UIManager.Instance.IsControlInitialized();
+        EControlType savedControlType = (isControlInit && UIManager.Instance != null)
+            ? UIManager.Instance.ECurControlType
+            : EControlType.TouchThreeSplit;
+
+        _ePendingControlType = savedControlType;
+        RefreshControlSelectVisual(_ePendingControlType);
+        RefreshSettingControlVisual(savedControlType);
+
         if (_windowManager != null)
         {
             _windowManager.HideLoading();
@@ -301,9 +313,9 @@ public class LobbySceneUI : MonoBehaviour
             _confirmBtn.onClick.AddListener(OnClickConfirmControl);
         }
 
-        if (_lobbySettingBtn != null) _lobbySettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
-        if (_skinSettingBtn != null) _skinSettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
-        if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
+        if (_lobbySettingBtn != null) _lobbySettingBtn.onClick.AddListener(OpenSettingPopup);
+        if (_skinSettingBtn != null) _skinSettingBtn.onClick.AddListener(OpenSettingPopup);
+        if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(OpenSettingPopup);
         if (_settingCloseBtn != null) _settingCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Setting));
 
         if (_skinBtn != null) _skinBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Skin));
@@ -325,13 +337,16 @@ public class LobbySceneUI : MonoBehaviour
             _infiniteModeBtn.onClick.AddListener(() => OnClickModeButton(EGameModeType.Infinite));
         }
 
-        if (_controlChangeBtn != null)
+        if (_arrSettingControlBtn != null)
         {
-            _controlChangeBtn.onClick.AddListener(() =>
+            for (int i = 0; i < _arrSettingControlBtn.Length; i++)
             {
-                _popupManager.HidePopup(EPopupType.Setting);
-                _windowManager.ShowWindow(EWindowType.ControlSelect);
-            });
+                int index = i;
+                if (_arrSettingControlBtn[i] != null)
+                {
+                    _arrSettingControlBtn[i].onClick.AddListener(() => OnClickSettingControlOption((EControlType)index));
+                }
+            }
         }
 
         if (_arrSkinSlotBtn != null)
@@ -417,14 +432,34 @@ public class LobbySceneUI : MonoBehaviour
         }
     }
 
+    private void OpenSettingPopup()
+    {
+        EControlType curType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : _ePendingControlType;
+        RefreshSettingControlVisual(curType);
+
+        if (_popupManager != null)
+        {
+            _popupManager.ShowPopup(EPopupType.Setting);
+        }
+    }
+
     private void OnClickControlOption(EControlType controlType)
     {
         _ePendingControlType = controlType;
-        int idx = (int)controlType;
-        if (_arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
+        RefreshControlSelectVisual(controlType);
+    }
+
+    private void OnClickSettingControlOption(EControlType controlType)
+    {
+        _ePendingControlType = controlType;
+
+        if (UIManager.Instance != null)
         {
-            _controlPreviewImg.sprite = _arrControlPreviewSprite[idx];
+            UIManager.Instance.SaveControlType(controlType);
         }
+
+        RefreshSettingControlVisual(controlType);
+        RefreshControlSelectVisual(controlType);
     }
 
     private void OnClickConfirmControl()
@@ -434,8 +469,100 @@ public class LobbySceneUI : MonoBehaviour
             UIManager.Instance.SaveControlType(_ePendingControlType);
         }
 
+        RefreshSettingControlVisual(_ePendingControlType);
         _windowManager.ShowWindow(EWindowType.Lobby);
-        _popupManager.ShowPopup(EPopupType.Notice);
+    }
+
+    private void RefreshControlSelectVisual(EControlType controlType)
+    {
+        UpdateControlButtonVisuals(_arrControlBtn, _arrControlBtnImg, controlType);
+
+        int idx = (int)controlType;
+        if (_controlPreviewImg != null && _arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
+        {
+            _controlPreviewImg.sprite = _arrControlPreviewSprite[idx];
+        }
+
+        if (_controlPreviewDescTxt == null && _controlPreviewImg != null)
+        {
+            Transform descObj = _controlPreviewImg.transform.Find("CJ_CardPanel/CJ_ControlPreviewDesc");
+            if (descObj != null)
+            {
+                _controlPreviewDescTxt = descObj.GetComponent<Text>();
+            }
+        }
+
+        if (_controlPreviewDescTxt != null)
+        {
+            _controlPreviewDescTxt.text = GetControlDescription(controlType);
+        }
+    }
+
+    private void RefreshSettingControlVisual(EControlType controlType)
+    {
+        UpdateControlButtonVisuals(_arrSettingControlBtn, null, controlType);
+    }
+
+    private void UpdateControlButtonVisuals(Button[] buttons, Image[] fallbackImages, EControlType selectedType)
+    {
+        if (buttons == null)
+        {
+            return;
+        }
+
+        int selectedIdx = (int)selectedType;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Image targetImg = null;
+            if (buttons[i] != null && buttons[i].targetGraphic is Image graphicImg)
+            {
+                targetImg = graphicImg;
+            }
+            else if (fallbackImages != null && i < fallbackImages.Length)
+            {
+                targetImg = fallbackImages[i];
+            }
+
+            if (targetImg == null)
+            {
+                continue;
+            }
+
+            bool isSelected = (i == selectedIdx);
+            Sprite targetSprite = isSelected ? _controlSelectedSprite : _controlNormalSprite;
+            if (targetSprite != null)
+            {
+                targetImg.sprite = targetSprite;
+                if (targetImg.type == Image.Type.Sliced)
+                {
+                    RectTransform rt = buttons[i] != null ? buttons[i].transform as RectTransform : targetImg.rectTransform;
+                    float height = rt != null ? rt.rect.height : 0f;
+                    if (height <= 0f && rt != null)
+                    {
+                        height = rt.sizeDelta.y;
+                    }
+                    if (height > 0f)
+                    {
+                        targetImg.pixelsPerUnitMultiplier = Mathf.Max(0.05f, targetSprite.rect.height / height);
+                    }
+                }
+            }
+        }
+    }
+
+    private static string GetControlDescription(EControlType controlType)
+    {
+        switch (controlType)
+        {
+            case EControlType.TouchThreeSplit:
+                return "화면 좌우를 터치하여\n방향을 전환하고, 가운데 터치로 점프하세요!";
+            case EControlType.BottomButton:
+                return "하단 좌우 버튼으로\n방향을 전환하고, 점프 버튼으로 점프하세요!";
+            case EControlType.Swipe:
+                return "좌우로 스와이프하여\n방향을 전환하고, 탭으로 점프하세요!";
+            default:
+                return string.Empty;
+        }
     }
 
     private void OnClickSkinSlot(int slotIndex)
