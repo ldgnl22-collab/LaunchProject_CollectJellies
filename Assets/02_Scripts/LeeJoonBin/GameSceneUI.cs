@@ -39,6 +39,7 @@ public class GameSceneUI : MonoBehaviour
     [Header("3. Clear Result Popup UI")]
     [SerializeField] private Image _clearResultBG;
     [SerializeField] private Image[] _arrClearStarImg;
+    [SerializeField] private Image[] _arrClearStarFillImg;
     [SerializeField] private Sprite _starGoldSprite;
     [SerializeField] private Sprite _starEmptySprite;
     [SerializeField] private Image _clearScoreBG;
@@ -64,6 +65,7 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private Image _failScoreBG;
     [SerializeField] private Image _failScoreImg;
     [SerializeField] private Text _failScoreTxt;
+    [SerializeField] private Image[] _arrFailStarFillImg;
     [SerializeField] private Image _failJellyBG;
     [SerializeField] private Image _failJellyIconImg;
     [SerializeField] private Image _failJellyCntImg;
@@ -98,10 +100,16 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private Image _mainBtnBG;
     [SerializeField] private Button _mainBtn;
     [SerializeField] private Image _mainLabelImg;
+    [SerializeField] private Button[] _arrSettingControlBtn;
+    [SerializeField] private Sprite _settingCtrlSelectedSprite;
+    [SerializeField] private Sprite _settingCtrlNormalSprite;
 
     [Header("Player Control Settings")]
     [SerializeField] private float _rotationSpeed = 1000f;
     [SerializeField] private float _goalReachDistance = 1.2f;
+
+    [Header("Star Fill Settings")]
+    [SerializeField] private int _jelliesForThreeStars = 6; // 별 3개(6반칸) 기준 젤리 수 (기본 6개 = 1개당 반칸)
 
     private Transform _playerTransform;
     private Transform _endPointTransform;
@@ -176,7 +184,7 @@ public class GameSceneUI : MonoBehaviour
             if (_endPointTransform != null &&
                 Vector3.Distance(_playerTransform.position, _endPointTransform.position) <= _goalReachDistance)
             {
-                TriggerClearResult(3);
+                TriggerClearResult(CalculateHalfStepStars());
                 return;
             }
         }
@@ -278,6 +286,36 @@ public class GameSceneUI : MonoBehaviour
         {
             _targetRotation = _playerTransform.rotation;
         }
+
+        RefreshSettingControlVisuals(controlType);
+    }
+
+    private void RefreshSettingControlVisuals(EControlType controlType)
+    {
+        if (_arrSettingControlBtn == null) return;
+        int activeIdx = (int)controlType;
+        for (int i = 0; i < _arrSettingControlBtn.Length; i++)
+        {
+            if (_arrSettingControlBtn[i] == null) continue;
+            Image img = _arrSettingControlBtn[i].targetGraphic as Image;
+            if (img == null) img = _arrSettingControlBtn[i].GetComponent<Image>();
+            if (img == null) continue;
+
+            bool isSelected = (i == activeIdx);
+            Sprite sp = isSelected ? _settingCtrlSelectedSprite : _settingCtrlNormalSprite;
+            if (sp != null) img.sprite = sp;
+            img.color = isSelected ? Color.white : new Color(0.92f, 0.90f, 0.98f, 0.96f);
+            _arrSettingControlBtn[i].transform.localScale = isSelected ? new Vector3(1.03f, 1.03f, 1f) : new Vector3(0.96f, 0.96f, 1f);
+        }
+    }
+
+    private void OnClickSettingControlType(EControlType controlType)
+    {
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SaveControlType(controlType);
+        }
+        ApplyControlTypeUI(controlType);
     }
 
     private void BindButtons()
@@ -289,8 +327,21 @@ public class GameSceneUI : MonoBehaviour
             {
                 // if (SoundManager.Instance != null) SoundManager.Instance.PlaySFX(SFXType.Button);
                 Time.timeScale = 0f;
+                RefreshSettingControlVisuals(_eCurControlType);
                 _popupManager.ShowPopup(EPopupType.Setting);
             });
+        }
+
+        if (_arrSettingControlBtn != null)
+        {
+            for (int i = 0; i < _arrSettingControlBtn.Length; i++)
+            {
+                int idx = i;
+                if (_arrSettingControlBtn[i] != null)
+                {
+                    _arrSettingControlBtn[i].onClick.AddListener(() => OnClickSettingControlType((EControlType)idx));
+                }
+            }
         }
 
         if (_settingCloseBtn != null)
@@ -473,9 +524,41 @@ public class GameSceneUI : MonoBehaviour
         TriggerFailResult();
     }
 
-    /// <summary> 스테이지 클리어 결과창 활성화 </summary>
-    /// <param name="starCount"> 획득한 별 개수 (1 ~ 3) </param>
+    /// <summary> 현재 획득 젤리 수를 별 3개 기준 0.5칸 단위로 환산 (0.0 ~ 3.0) </summary>
+    public float CalculateHalfStepStars()
+    {
+        int target = Mathf.Max(1, _jelliesForThreeStars);
+        float rawStars = Mathf.Clamp((float)_curJellyCount / target * 3f, 0f, 3f);
+        return Mathf.Floor(rawStars * 2f + 0.0001f) * 0.5f;
+    }
+
+    /// <summary> 별 3개 FillAmount(0 / 0.5 / 1.0)를 클리어/실패창 공통 로직으로 적용 </summary>
+    private void ApplyStarFillImages(Image[] fillImages, float starProgress)
+    {
+        if (fillImages == null) return;
+        float clamped = Mathf.Clamp(starProgress, 0f, fillImages.Length);
+        for (int i = 0; i < fillImages.Length; i++)
+        {
+            if (fillImages[i] == null) continue;
+            float rawFill = Mathf.Clamp01(clamped - i);
+            float snappedFill = Mathf.Floor(rawFill * 2f + 0.0001f) * 0.5f;
+            fillImages[i].gameObject.SetActive(true);
+            fillImages[i].type = Image.Type.Filled;
+            fillImages[i].fillMethod = Image.FillMethod.Horizontal;
+            fillImages[i].fillOrigin = (int)Image.OriginHorizontal.Left;
+            fillImages[i].fillAmount = snappedFill;
+        }
+    }
+
+    /// <summary> 스테이지 클리어 결과창 활성화 (정수 호환 오버로드) </summary>
     public void TriggerClearResult(int starCount)
+    {
+        TriggerClearResult((float)starCount);
+    }
+
+    /// <summary> 스테이지 클리어 결과창 활성화 (0.5칸 단위 별 진행도 지원) </summary>
+    /// <param name="starProgress"> 획득한 별 진행도 (0.0 ~ 3.0, 0.5 단위) </param>
+    public void TriggerClearResult(float starProgress)
     {
         if (_isGameEnded)
         {
@@ -492,10 +575,13 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
+        float snappedStars = Mathf.Floor(Mathf.Clamp(starProgress, 0f, 3f) * 2f + 0.0001f) * 0.5f;
+        int savedStarCnt = Mathf.Clamp(Mathf.FloorToInt(snappedStars), 0, 3);
+
         int stageIdx = UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0;
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.SaveStage(stageIdx, true, _curScore, starCount);
+            GameManager.Instance.SaveStage(stageIdx, true, _curScore, savedStarCnt);
         }
 
         if (MissionManager.Instance != null)
@@ -504,12 +590,16 @@ public class GameSceneUI : MonoBehaviour
             MissionManager.Instance.UpdateMissionProgress(MissionType.StageClearScore, _curScore);
         }
 
-        if (_arrClearStarImg != null)
+        if (_arrClearStarFillImg != null && _arrClearStarFillImg.Length > 0)
+        {
+            ApplyStarFillImages(_arrClearStarFillImg, snappedStars);
+        }
+        else if (_arrClearStarImg != null)
         {
             for (int i = 0; i < _arrClearStarImg.Length; i++)
             {
                 if (_arrClearStarImg[i] == null) continue;
-                bool earned = i < starCount;
+                bool earned = i < savedStarCnt;
                 if (_starGoldSprite != null && _starEmptySprite != null)
                 {
                     _arrClearStarImg[i].gameObject.SetActive(true);
@@ -548,6 +638,7 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
+        ApplyStarFillImages(_arrFailStarFillImg, CalculateHalfStepStars());
         RefreshResultTexts();
 
         if (_popupManager != null)

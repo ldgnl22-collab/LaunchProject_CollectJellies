@@ -13,6 +13,8 @@ using UnityEngine.UI;
 /// </summary>
 public static class GameSceneUIBuilder
 {
+    private const string TITLE_SCENE = "Assets/01_Scenes/00_Tilte.unity";
+    private const string LOBBY_SCENE = "Assets/01_Scenes/01_Lobby.unity";
     private const string GAME_SCENE = "Assets/01_Scenes/02_Game.unity";
     private const string GAME_UI = "Assets/04_Arts/00_Image/GameUI/";
     private const string CJ_UI = "Assets/04_Arts/00_Image/CollectJelliesUI/";
@@ -342,7 +344,10 @@ public static class GameSceneUIBuilder
             GAME_UI + "Ribbon_StageClear.png",
             GAME_UI + "Jelly_Fail_Sad.png",
             GAME_UI + "Jelly_Fail_Icon.png",
-            GAME_UI + "Panel_GamePopup.png"
+            GAME_UI + "Panel_GamePopup.png",
+            GAME_UI + "Preview_Ctrl_ThreeSplit.png",
+            GAME_UI + "Preview_Ctrl_BottomBtn.png",
+            GAME_UI + "Preview_Ctrl_Swipe.png"
         };
         var packList = new System.Collections.Generic.List<Object>();
         foreach (string p in packFiles)
@@ -353,6 +358,199 @@ public static class GameSceneUIBuilder
         if (packList.Count > 0) atlas.Add(packList.ToArray());
         EditorUtility.SetDirty(atlas);
         SpriteAtlasUtility.PackAllAtlases(EditorUserBuildSettings.activeBuildTarget);
+    }
+
+    [MenuItem("Tools/CollectJellies UI/8. Polish Title Loading & Lobby Remaining UI")]
+    public static void PolishRemainingUI()
+    {
+        Font jua = AssetDatabase.LoadAssetAtPath<Font>(FONT_PATH);
+        Sprite spLoadingBG = Load(GEN_LOBBY + "BG_Lobby_Stage.png");
+        Sprite spGaugeTrack = Load(CJ_UI + "Gauge_Track.png");
+        Sprite spGaugeFill = Load(CJ_UI + "Gauge_Fill.png");
+        Sprite spBtnYellow = Load(CJ_UI + "Btn_Yellow.png");
+        Sprite spBtnLavender = Load(CJ_UI + "Btn_Lavender.png");
+        Sprite spPrevThree = Load(GAME_UI + "Preview_Ctrl_ThreeSplit.png");
+        Sprite spPrevBottom = Load(GAME_UI + "Preview_Ctrl_BottomBtn.png");
+        Sprite spPrevSwipe = Load(GAME_UI + "Preview_Ctrl_Swipe.png");
+
+        // ------------------------------------------------------------------
+        // 1. 00_Tilte.unity LoadingWindow 스프라이트 적용
+        // ------------------------------------------------------------------
+        Scene titleScene = EditorSceneManager.GetSceneByPath(TITLE_SCENE);
+        bool openedTitle = false;
+        if (!titleScene.isLoaded)
+        {
+            titleScene = EditorSceneManager.OpenScene(TITLE_SCENE, OpenSceneMode.Additive);
+            openedTitle = true;
+        }
+
+        GameObject titleCanvasGO = FindCanvasInScene(titleScene);
+        if (titleCanvasGO != null)
+        {
+            Transform loading = titleCanvasGO.transform.Find("LoadingWindow");
+            if (loading != null)
+            {
+                SetImgNoRaycast(loading.Find("LoadingBG"), spLoadingBG, Image.Type.Simple, Color.white, false);
+                SetImgNoRaycast(loading.Find("LoadingGaugeBG"), spGaugeTrack, Image.Type.Sliced, Color.white, false);
+                SetImgNoRaycast(loading.Find("LoadingGaugeBG/LoadingGaugeImg"), spGaugeFill, Image.Type.Filled, Color.white, false);
+            }
+            EditorSceneManager.MarkSceneDirty(titleScene);
+            EditorSceneManager.SaveScene(titleScene);
+        }
+        if (openedTitle) EditorSceneManager.CloseScene(titleScene, true);
+
+        // ------------------------------------------------------------------
+        // 2. 01_Lobby.unity 풀스크린 배경 업그레이드 + ControlSelectWindow 연동
+        // ------------------------------------------------------------------
+        Scene lobbyScene = EditorSceneManager.GetSceneByPath(LOBBY_SCENE);
+        bool openedLobby = false;
+        if (!lobbyScene.isLoaded)
+        {
+            lobbyScene = EditorSceneManager.OpenScene(LOBBY_SCENE, OpenSceneMode.Additive);
+            openedLobby = true;
+        }
+
+        GameObject lobbyCanvasGO = FindCanvasInScene(lobbyScene);
+        if (lobbyCanvasGO != null)
+        {
+            Transform canvas = lobbyCanvasGO.transform;
+
+            // SkinBG, ControlSelectBG, LoadingBG -> AI 파스텔 하늘 배경 적용 & 중복 CJ_SkyFrame 제거
+            UpgradeLobbyWindowBG(canvas.Find("SkinWindow/SkinBG"), spLoadingBG);
+            UpgradeLobbyWindowBG(canvas.Find("ControlSelectWindow/ControlSelectBG"), spLoadingBG);
+            UpgradeLobbyWindowBG(canvas.Find("LoadingWindow/LoadingBG"), spLoadingBG);
+
+            // ControlSelectWindow 프리뷰 카드 내부를 동적 다이어그램 + 설명 텍스트로 정리
+            Transform ctrlWin = canvas.Find("ControlSelectWindow");
+            Image diagramImg = null;
+            Text descTxt = null;
+            if (ctrlWin != null)
+            {
+                Transform card = ctrlWin.Find("ControlPreviewImg/CJ_CardPanel");
+                if (card != null)
+                {
+                    for (int i = card.childCount - 1; i >= 0; i--)
+                    {
+                        Transform ch = card.GetChild(i);
+                        if (ch.name == "Ornament") continue;
+                        Object.DestroyImmediate(ch.gameObject);
+                    }
+
+                    GameObject diagGO = new GameObject("CJ_ControlPreviewDiagram", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    diagGO.layer = card.gameObject.layer;
+                    diagGO.transform.SetParent(card, false);
+                    RectTransform drt = (RectTransform)diagGO.transform;
+                    drt.anchorMin = new Vector2(0.06f, 0.25f);
+                    drt.anchorMax = new Vector2(0.94f, 0.90f);
+                    drt.pivot = new Vector2(0.5f, 0.5f);
+                    drt.offsetMin = Vector2.zero;
+                    drt.offsetMax = Vector2.zero;
+                    drt.localScale = Vector3.one;
+
+                    diagramImg = diagGO.GetComponent<Image>();
+                    diagramImg.sprite = spPrevThree;
+                    diagramImg.preserveAspect = true;
+                    diagramImg.color = Color.white;
+                    diagramImg.raycastTarget = false;
+
+                    descTxt = EnsureText(card, "CJ_ControlDescTxt",
+                        "화면 좌/우를 터치하여 방향을 전환하고,\n중앙을 터치해 점프하세요!",
+                        jua, 40, Color.white, true, TextAnchor.MiddleCenter,
+                        new Vector2(0.06f, 0.04f), new Vector2(0.94f, 0.24f));
+                }
+
+                // Edit Mode 초기 탭 하이라이트도 기본값(Control1Btn = 화면 3분할)과 일치시킴
+                ApplyEditControlTab(ctrlWin.Find("Control1Btn"), spBtnYellow, true);
+                ApplyEditControlTab(ctrlWin.Find("Control2Btn"), spBtnLavender, false);
+                ApplyEditControlTab(ctrlWin.Find("Control3Btn"), spBtnLavender, false);
+            }
+
+            // LobbySceneUI 직렬화 참조 연결
+            LobbySceneUI lobbyUI = null;
+            foreach (GameObject root in lobbyScene.GetRootGameObjects())
+            {
+                lobbyUI = root.GetComponentInChildren<LobbySceneUI>(true);
+                if (lobbyUI != null) break;
+            }
+            if (lobbyUI != null)
+            {
+                SerializedObject so = new SerializedObject(lobbyUI);
+                SerializedProperty arrProp = so.FindProperty("_arrControlPreviewSprite");
+                if (arrProp != null)
+                {
+                    arrProp.arraySize = 3;
+                    arrProp.GetArrayElementAtIndex(0).objectReferenceValue = spPrevThree;
+                    arrProp.GetArrayElementAtIndex(1).objectReferenceValue = spPrevBottom;
+                    arrProp.GetArrayElementAtIndex(2).objectReferenceValue = spPrevSwipe;
+                }
+                SetObjProp(so, "_controlTabSelectedSprite", spBtnYellow);
+                SetObjProp(so, "_controlTabNormalSprite", spBtnLavender);
+                SetObjProp(so, "_controlPreviewDiagramImg", diagramImg);
+                SetObjProp(so, "_controlDescTxt", descTxt);
+                so.ApplyModifiedProperties();
+                EditorUtility.SetDirty(lobbyUI);
+            }
+
+            EditorSceneManager.MarkSceneDirty(lobbyScene);
+            EditorSceneManager.SaveScene(lobbyScene);
+        }
+        if (openedLobby) EditorSceneManager.CloseScene(lobbyScene, true);
+
+        // ------------------------------------------------------------------
+        // 3. Atlas_GameUI (프리뷰 3종 추가) 및 Atlas_CollectJelliesUI(교체 4종 반영) 전체 재패킹
+        // ------------------------------------------------------------------
+        CreateGameUIAtlas();
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("[GameSceneUIBuilder] 00_Tilte 로딩창 + 01_Lobby 배경/조작법 선택 UI + SpriteAtlas 재패킹 및 저장 완료!");
+    }
+
+    private static GameObject FindCanvasInScene(Scene scene)
+    {
+        foreach (GameObject root in scene.GetRootGameObjects())
+        {
+            if (root.name == "Canvas") return root;
+            Canvas c = root.GetComponentInChildren<Canvas>(true);
+            if (c != null) return c.gameObject;
+        }
+        return null;
+    }
+
+    private static void SetImgNoRaycast(Transform t, Sprite sp, Image.Type type, Color col, bool preserveAspect)
+    {
+        if (t == null) return;
+        Image img = t.GetComponent<Image>();
+        if (img == null) return;
+        img.sprite = sp;
+        img.type = type;
+        img.color = col;
+        img.preserveAspect = preserveAspect;
+        img.raycastTarget = false;
+        EditorUtility.SetDirty(img);
+    }
+
+    private static void UpgradeLobbyWindowBG(Transform bg, Sprite sp)
+    {
+        if (bg == null) return;
+        SetImgNoRaycast(bg, sp, Image.Type.Simple, Color.white, false);
+        Transform skyFrame = bg.Find("CJ_SkyFrame");
+        if (skyFrame != null)
+        {
+            Object.DestroyImmediate(skyFrame.gameObject);
+        }
+    }
+
+    private static void ApplyEditControlTab(Transform btnT, Sprite sp, bool selected)
+    {
+        if (btnT == null) return;
+        Button btn = btnT.GetComponent<Button>();
+        if (btn == null) return;
+        Image pill = btn.targetGraphic as Image;
+        if (pill == null || pill.gameObject == btn.gameObject) return;
+        if (sp != null) pill.sprite = sp;
+        pill.color = selected ? Color.white : new Color(0.92f, 0.90f, 0.98f, 0.96f);
+        pill.transform.localScale = selected ? new Vector3(1.03f, 1.03f, 1f) : new Vector3(0.96f, 0.96f, 1f);
+        EditorUtility.SetDirty(pill);
     }
 
     private static Sprite Load(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -443,5 +641,356 @@ public static class GameSceneUIBuilder
     {
         SerializedProperty p = so.FindProperty(propName);
         if (p != null) p.objectReferenceValue = val;
+    }
+
+    [MenuItem("Tools/CollectJellies UI/9. Add Control Option to SettingPopups")]
+    public static void AddControlOptionToSettingPopups()
+    {
+        Font jua = AssetDatabase.LoadAssetAtPath<Font>(FONT_PATH);
+        Sprite spBtnYellow = Load(CJ_UI + "Btn_Yellow.png");
+        Sprite spBtnLavender = Load(CJ_UI + "Btn_Lavender.png");
+
+        // ------------------------------------------------------------------
+        // 1. 01_Lobby.unity SettingPopup -> "조작 방식" + "변경" 버튼 생성 및 연동
+        // ------------------------------------------------------------------
+        Scene lobbyScene = EditorSceneManager.GetSceneByPath(LOBBY_SCENE);
+        bool openedLobby = false;
+        if (!lobbyScene.isLoaded)
+        {
+            lobbyScene = EditorSceneManager.OpenScene(LOBBY_SCENE, OpenSceneMode.Additive);
+            openedLobby = true;
+        }
+
+        GameObject lobbyCanvasGO = FindCanvasInScene(lobbyScene);
+        if (lobbyCanvasGO != null)
+        {
+            Transform settingBG = lobbyCanvasGO.transform.Find("SettingPopup/SettingPopupBG");
+            if (settingBG != null)
+            {
+                EnsureText(settingBG, "CJ_ControlModeTitleTxt", "조작 방식", jua, 48, Ink, false, TextAnchor.MiddleLeft,
+                    new Vector2(0.13f, 0.292f), new Vector2(0.55f, 0.342f));
+                Text curModeTxt = EnsureText(settingBG, "CJ_ControlModeCurTxt", "현재: 화면 3분할", jua, 32, SubInk, false, TextAnchor.MiddleLeft,
+                    new Vector2(0.13f, 0.252f), new Vector2(0.55f, 0.292f));
+
+                Transform oldBtn = settingBG.Find("ControlChangeBtn");
+                if (oldBtn != null) Object.DestroyImmediate(oldBtn.gameObject);
+
+                GameObject btnGO = new GameObject("ControlChangeBtn", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                btnGO.layer = settingBG.gameObject.layer;
+                btnGO.transform.SetParent(settingBG, false);
+                RectTransform brt = (RectTransform)btnGO.transform;
+                brt.anchorMin = new Vector2(0.56f, 0.256f);
+                brt.anchorMax = new Vector2(0.87f, 0.338f);
+                brt.pivot = new Vector2(0.5f, 0.5f);
+                brt.offsetMin = Vector2.zero;
+                brt.offsetMax = Vector2.zero;
+                brt.localScale = Vector3.one;
+
+                Image btnImg = btnGO.GetComponent<Image>();
+                btnImg.sprite = spBtnYellow;
+                btnImg.type = Image.Type.Sliced;
+                btnImg.color = Color.white;
+                btnImg.raycastTarget = true;
+
+                Button btn = btnGO.GetComponent<Button>();
+                btn.targetGraphic = btnImg;
+
+                EnsureText(btnGO.transform, "Label", "변경", jua, 46, Ink, false, TextAnchor.MiddleCenter);
+
+                LobbySceneUI lobbyUI = null;
+                foreach (GameObject root in lobbyScene.GetRootGameObjects())
+                {
+                    lobbyUI = root.GetComponentInChildren<LobbySceneUI>(true);
+                    if (lobbyUI != null) break;
+                }
+                if (lobbyUI != null)
+                {
+                    SerializedObject so = new SerializedObject(lobbyUI);
+                    SetObjProp(so, "_controlChangeBtnImg", btnImg);
+                    SetObjProp(so, "_controlChangeBtn", btn);
+                    SetObjProp(so, "_settingCurControlTxt", curModeTxt);
+                    so.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(lobbyUI);
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(lobbyScene);
+            EditorSceneManager.SaveScene(lobbyScene);
+        }
+        if (openedLobby) EditorSceneManager.CloseScene(lobbyScene, true);
+
+        // ------------------------------------------------------------------
+        // 2. 02_Game.unity SettingPopup -> 인게임 즉시 조작법 전환 3버튼 추가 및 연동
+        // ------------------------------------------------------------------
+        Scene gameScene = EditorSceneManager.GetSceneByPath(GAME_SCENE);
+        bool openedGame = false;
+        if (!gameScene.isLoaded)
+        {
+            gameScene = EditorSceneManager.OpenScene(GAME_SCENE, OpenSceneMode.Additive);
+            openedGame = true;
+        }
+
+        GameObject gameCanvasGO = FindCanvasInScene(gameScene);
+        if (gameCanvasGO != null)
+        {
+            Transform settingBG = gameCanvasGO.transform.Find("SettingPopup/SettingPopupBG");
+            if (settingBG != null)
+            {
+                Transform oldRow = settingBG.Find("CJ_InGameControlRow");
+                if (oldRow != null) Object.DestroyImmediate(oldRow.gameObject);
+
+                GameObject row = new GameObject("CJ_InGameControlRow", typeof(RectTransform));
+                row.layer = settingBG.gameObject.layer;
+                row.transform.SetParent(settingBG, false);
+                RectTransform rrt = (RectTransform)row.transform;
+                rrt.anchorMin = new Vector2(0.08f, 0.205f);
+                rrt.anchorMax = new Vector2(0.92f, 0.298f);
+                rrt.pivot = new Vector2(0.5f, 0.5f);
+                rrt.offsetMin = Vector2.zero;
+                rrt.offsetMax = Vector2.zero;
+                rrt.localScale = Vector3.one;
+
+                EnsureText(row.transform, "CJ_CtrlLabel", "조작", jua, 36, Ink, false, TextAnchor.MiddleLeft,
+                    new Vector2(0.00f, 0.05f), new Vector2(0.16f, 0.95f));
+
+                string[] names = { "CtrlBtn_ThreeSplit", "CtrlBtn_BottomBtn", "CtrlBtn_Swipe" };
+                string[] labels = { "3분할", "버튼", "스와이프" };
+                float[] xMins = { 0.17f, 0.455f, 0.74f };
+                float[] xMaxs = { 0.435f, 0.72f, 1.00f };
+                Button[] ctrlBtns = new Button[3];
+
+                for (int i = 0; i < 3; i++)
+                {
+                    GameObject bGO = new GameObject(names[i], typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+                    bGO.layer = row.layer;
+                    bGO.transform.SetParent(row.transform, false);
+                    RectTransform rt = (RectTransform)bGO.transform;
+                    rt.anchorMin = new Vector2(xMins[i], 0.06f);
+                    rt.anchorMax = new Vector2(xMaxs[i], 0.94f);
+                    rt.pivot = new Vector2(0.5f, 0.5f);
+                    rt.offsetMin = Vector2.zero;
+                    rt.offsetMax = Vector2.zero;
+                    rt.localScale = Vector3.one;
+
+                    Image img = bGO.GetComponent<Image>();
+                    img.sprite = (i == 0) ? spBtnYellow : spBtnLavender;
+                    img.type = Image.Type.Sliced;
+                    img.color = Color.white;
+                    img.raycastTarget = true;
+
+                    Button b = bGO.GetComponent<Button>();
+                    b.targetGraphic = img;
+                    ctrlBtns[i] = b;
+
+                    EnsureText(bGO.transform, "Label", labels[i], jua, 30, Ink, false, TextAnchor.MiddleCenter);
+                }
+
+                GameSceneUI gameUI = null;
+                foreach (GameObject root in gameScene.GetRootGameObjects())
+                {
+                    gameUI = root.GetComponentInChildren<GameSceneUI>(true);
+                    if (gameUI != null) break;
+                }
+                if (gameUI != null)
+                {
+                    SerializedObject so = new SerializedObject(gameUI);
+                    SerializedProperty arrProp = so.FindProperty("_arrSettingControlBtn");
+                    if (arrProp != null)
+                    {
+                        arrProp.arraySize = 3;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            arrProp.GetArrayElementAtIndex(i).objectReferenceValue = ctrlBtns[i];
+                        }
+                    }
+                    SetObjProp(so, "_settingCtrlSelectedSprite", spBtnYellow);
+                    SetObjProp(so, "_settingCtrlNormalSprite", spBtnLavender);
+                    so.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(gameUI);
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(gameScene);
+            EditorSceneManager.SaveScene(gameScene);
+        }
+        if (openedGame) EditorSceneManager.CloseScene(gameScene, true);
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[GameSceneUIBuilder] 01_Lobby 및 02_Game 설정 팝업에 조작 방식 변경 UI 추가 및 연동 완료!");
+    }
+
+    [MenuItem("Tools/CollectJellies UI/10. Setup Half-Star FillAmount on Clear & Fail Popups")]
+    public static void SetupHalfStarFillPopups()
+    {
+        Sprite spStarGold = Load(CJ_UI + "Star_Gold.png");
+        Sprite spStarEmpty = Load(CJ_UI + "Star_Empty.png");
+
+        Scene gameScene = EditorSceneManager.GetSceneByPath(GAME_SCENE);
+        bool openedGame = false;
+        if (!gameScene.isLoaded)
+        {
+            gameScene = EditorSceneManager.OpenScene(GAME_SCENE, OpenSceneMode.Additive);
+            openedGame = true;
+        }
+
+        GameObject gameCanvasGO = FindCanvasInScene(gameScene);
+        if (gameCanvasGO == null)
+        {
+            Debug.LogError("[GameSceneUIBuilder] 02_Game 씬에서 Canvas를 찾을 수 없습니다.");
+            if (openedGame) EditorSceneManager.CloseScene(gameScene, true);
+            return;
+        }
+
+        Transform canvas = gameCanvasGO.transform;
+
+        // ------------------------------------------------------------------
+        // 1. ClearResultPopup 상단 별 3개 -> Star_Empty(배경) + CJ_StarFill(Star_Gold Filled Horizontal)
+        // ------------------------------------------------------------------
+        Image[] clearStarFills = new Image[3];
+        Transform clearStars = canvas.Find("ClearResultPopup/ClearStarsGroup");
+        if (clearStars != null)
+        {
+            string[] clearNames = { "Star1Img", "Star2Img", "Star3Img" };
+            for (int i = 0; i < 3; i++)
+            {
+                Transform starSlot = clearStars.Find(clearNames[i]);
+                if (starSlot == null) continue;
+                SetImgNoRaycast(starSlot, spStarEmpty, Image.Type.Simple, Color.white, true);
+                clearStarFills[i] = CreateStarFillOverlay(starSlot, spStarGold, 1f);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 2. FailResultPopup 위쪽 카드(FailScoreBG) -> 기존 점수 텍스트 제거 후 별 3개 배치
+        // ------------------------------------------------------------------
+        Image[] failStarFills = new Image[3];
+        Transform failScoreBG = canvas.Find("FailResultPopup/FailScoreBG");
+        if (failScoreBG != null)
+        {
+            Transform oldHeader = failScoreBG.Find("CJ_ScoreHeader");
+            if (oldHeader != null) Object.DestroyImmediate(oldHeader.gameObject);
+
+            Transform failScoreImg = failScoreBG.Find("FailScoreImg");
+            if (failScoreImg != null)
+            {
+                HidePlaceholderImg(failScoreImg);
+                Transform oldTxt = failScoreImg.Find("CJ_FailScoreTxt");
+                if (oldTxt != null) Object.DestroyImmediate(oldTxt.gameObject);
+            }
+
+            Transform oldGroup = failScoreBG.Find("CJ_FailStarsGroup");
+            if (oldGroup != null) Object.DestroyImmediate(oldGroup.gameObject);
+
+            GameObject groupGO = new GameObject("CJ_FailStarsGroup", typeof(RectTransform));
+            groupGO.layer = failScoreBG.gameObject.layer;
+            groupGO.transform.SetParent(failScoreBG, false);
+            RectTransform grt = (RectTransform)groupGO.transform;
+            grt.anchorMin = new Vector2(0.08f, 0.12f);
+            grt.anchorMax = new Vector2(0.92f, 0.88f);
+            grt.pivot = new Vector2(0.5f, 0.5f);
+            grt.offsetMin = Vector2.zero;
+            grt.offsetMax = Vector2.zero;
+            grt.localScale = Vector3.one;
+
+            float[] xMins = { 0.02f, 0.35f, 0.68f };
+            float[] xMaxs = { 0.32f, 0.65f, 0.98f };
+
+            for (int i = 0; i < 3; i++)
+            {
+                GameObject slotGO = new GameObject($"FailStar{i + 1}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                slotGO.layer = groupGO.layer;
+                slotGO.transform.SetParent(groupGO.transform, false);
+                RectTransform srt = (RectTransform)slotGO.transform;
+                srt.anchorMin = new Vector2(xMins[i], 0.06f);
+                srt.anchorMax = new Vector2(xMaxs[i], 0.94f);
+                srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.offsetMin = Vector2.zero;
+                srt.offsetMax = Vector2.zero;
+                srt.localScale = Vector3.one;
+
+                Image baseImg = slotGO.GetComponent<Image>();
+                baseImg.sprite = spStarEmpty;
+                baseImg.type = Image.Type.Simple;
+                baseImg.color = Color.white;
+                baseImg.preserveAspect = true;
+                baseImg.raycastTarget = false;
+
+                failStarFills[i] = CreateStarFillOverlay(slotGO.transform, spStarGold, 0f);
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 3. GameSceneUI 직렬화 참조 연결
+        // ------------------------------------------------------------------
+        GameSceneUI gameUI = null;
+        foreach (GameObject root in gameScene.GetRootGameObjects())
+        {
+            gameUI = root.GetComponentInChildren<GameSceneUI>(true);
+            if (gameUI != null) break;
+        }
+        if (gameUI != null)
+        {
+            SerializedObject so = new SerializedObject(gameUI);
+            SetObjProp(so, "_failScoreTxt", null);
+
+            SerializedProperty clearArr = so.FindProperty("_arrClearStarFillImg");
+            if (clearArr != null)
+            {
+                clearArr.arraySize = 3;
+                for (int i = 0; i < 3; i++) clearArr.GetArrayElementAtIndex(i).objectReferenceValue = clearStarFills[i];
+            }
+
+            SerializedProperty failArr = so.FindProperty("_arrFailStarFillImg");
+            if (failArr != null)
+            {
+                failArr.arraySize = 3;
+                for (int i = 0; i < 3; i++) failArr.GetArrayElementAtIndex(i).objectReferenceValue = failStarFills[i];
+            }
+
+            SerializedProperty targetProp = so.FindProperty("_jelliesForThreeStars");
+            if (targetProp != null && targetProp.intValue <= 0)
+            {
+                targetProp.intValue = 6;
+            }
+
+            so.ApplyModifiedProperties();
+            EditorUtility.SetDirty(gameUI);
+        }
+
+        EditorSceneManager.MarkSceneDirty(gameScene);
+        EditorSceneManager.SaveScene(gameScene);
+        if (openedGame) EditorSceneManager.CloseScene(gameScene, true);
+
+        AssetDatabase.SaveAssets();
+        Debug.Log("[GameSceneUIBuilder] 02_Game 실패창 위쪽 카드(별 3개) 및 클리어창 상단 별 3개 반칸 FillAmount 적용 및 저장 완료!");
+    }
+
+    private static Image CreateStarFillOverlay(Transform starSlot, Sprite spStarGold, float initialFill)
+    {
+        Transform existing = starSlot.Find("CJ_StarFill");
+        if (existing != null) Object.DestroyImmediate(existing.gameObject);
+
+        GameObject fillGO = new GameObject("CJ_StarFill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        fillGO.layer = starSlot.gameObject.layer;
+        fillGO.transform.SetParent(starSlot, false);
+        RectTransform frt = (RectTransform)fillGO.transform;
+        // Star_Empty 외곽 그림자 여백과 정확히 겹치도록 1.5% 중앙 정렬 인셋 적용
+        frt.anchorMin = new Vector2(0.015f, 0.015f);
+        frt.anchorMax = new Vector2(0.985f, 0.985f);
+        frt.pivot = new Vector2(0.5f, 0.5f);
+        frt.offsetMin = Vector2.zero;
+        frt.offsetMax = Vector2.zero;
+        frt.localScale = Vector3.one;
+
+        Image fillImg = fillGO.GetComponent<Image>();
+        fillImg.sprite = spStarGold;
+        fillImg.type = Image.Type.Filled;
+        fillImg.fillMethod = Image.FillMethod.Horizontal;
+        fillImg.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fillImg.fillAmount = initialFill;
+        fillImg.color = Color.white;
+        fillImg.preserveAspect = true;
+        fillImg.raycastTarget = false;
+        return fillImg;
     }
 }
