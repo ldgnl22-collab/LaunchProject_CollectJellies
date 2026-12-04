@@ -10,11 +10,13 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private WindowManager _windowManager;
     [SerializeField] private PopupManager _popupManager;
 
-    [Header("1. InGame HUD UI (All Image)")]
+    [Header("1. InGame HUD UI")]
     [SerializeField] private Image _scoreBG;
     [SerializeField] private Image _scoreStarImg;
     [SerializeField] private Image _scoreValueImg;
+    [SerializeField] private Text _scoreValueTxt;
     [SerializeField] private Image _stageInfoImg;
+    [SerializeField] private Text _stageInfoTxt;
     [SerializeField] private Image _pauseBtnImg;
     [SerializeField] private Button _pauseBtn;
 
@@ -34,14 +36,18 @@ public class GameSceneUI : MonoBehaviour
 
     [SerializeField] private GameObject _controlType3GroupObj;
 
-    [Header("3. Clear Result Popup UI (All Image)")]
+    [Header("3. Clear Result Popup UI")]
     [SerializeField] private Image _clearResultBG;
     [SerializeField] private Image[] _arrClearStarImg;
+    [SerializeField] private Sprite _starGoldSprite;
+    [SerializeField] private Sprite _starEmptySprite;
     [SerializeField] private Image _clearScoreBG;
     [SerializeField] private Image _clearScoreImg;
+    [SerializeField] private Text _clearScoreTxt;
     [SerializeField] private Image _clearJellyBG;
     [SerializeField] private Image _clearJellyIconImg;
     [SerializeField] private Image _clearJellyCntImg;
+    [SerializeField] private Text _clearJellyCntTxt;
     [SerializeField] private Image _clearRetryBG;
     [SerializeField] private Button _clearRetryBtn;
     [SerializeField] private Image _clearRetryLabelImg;
@@ -52,14 +58,16 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private Button _clearMainBtn;
     [SerializeField] private Image _clearMainLabelImg;
 
-    [Header("4. Fail Result Popup UI (All Image)")]
+    [Header("4. Fail Result Popup UI")]
     [SerializeField] private Image _failResultBG;
     [SerializeField] private Image _failTitleImg;
     [SerializeField] private Image _failScoreBG;
     [SerializeField] private Image _failScoreImg;
+    [SerializeField] private Text _failScoreTxt;
     [SerializeField] private Image _failJellyBG;
     [SerializeField] private Image _failJellyIconImg;
     [SerializeField] private Image _failJellyCntImg;
+    [SerializeField] private Text _failJellyCntTxt;
     [SerializeField] private Image _failRetryBG;
     [SerializeField] private Button _failRetryBtn;
     [SerializeField] private Image _failRetryLabelImg;
@@ -138,6 +146,7 @@ public class GameSceneUI : MonoBehaviour
 
         _eCurControlType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : EControlType.BottomButton;
         ApplyControlTypeUI(_eCurControlType);
+        RefreshHUDTexts();
 
         TryBindPlayer();
     }
@@ -442,6 +451,7 @@ public class GameSceneUI : MonoBehaviour
 
         _curJellyCount++;
         _curScore += 100;
+        RefreshHUDTexts();
 
         /*
         if (SoundManager.Instance != null)
@@ -498,12 +508,21 @@ public class GameSceneUI : MonoBehaviour
         {
             for (int i = 0; i < _arrClearStarImg.Length; i++)
             {
-                if (_arrClearStarImg[i] != null)
+                if (_arrClearStarImg[i] == null) continue;
+                bool earned = i < starCount;
+                if (_starGoldSprite != null && _starEmptySprite != null)
                 {
-                    _arrClearStarImg[i].gameObject.SetActive(i < starCount);
+                    _arrClearStarImg[i].gameObject.SetActive(true);
+                    _arrClearStarImg[i].sprite = earned ? _starGoldSprite : _starEmptySprite;
+                }
+                else
+                {
+                    _arrClearStarImg[i].gameObject.SetActive(earned);
                 }
             }
         }
+
+        RefreshResultTexts();
 
         if (_popupManager != null)
         {
@@ -529,10 +548,37 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
+        RefreshResultTexts();
+
         if (_popupManager != null)
         {
             _popupManager.ShowPopup(EPopupType.FailResult);
         }
+    }
+
+    private void RefreshHUDTexts()
+    {
+        if (_scoreValueTxt != null)
+        {
+            _scoreValueTxt.text = _curScore.ToString("N0");
+        }
+
+        if (_stageInfoTxt != null)
+        {
+            int stageNum = (UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0) + 1;
+            _stageInfoTxt.text = $"STAGE {stageNum}";
+        }
+    }
+
+    private void RefreshResultTexts()
+    {
+        string scoreStr = _curScore.ToString("N0");
+        string jellyStr = $"× {_curJellyCount}";
+
+        if (_clearScoreTxt != null) _clearScoreTxt.text = scoreStr;
+        if (_clearJellyCntTxt != null) _clearJellyCntTxt.text = jellyStr;
+        if (_failScoreTxt != null) _failScoreTxt.text = scoreStr;
+        if (_failJellyCntTxt != null) _failJellyCntTxt.text = jellyStr;
     }
 
     private void ResumeGame()

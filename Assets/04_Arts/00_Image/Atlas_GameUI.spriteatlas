@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Atlas_GameUI
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings: []
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: 10ca8f71d90f4b6abee0613de4551e90, type: 3}
+    - {fileID: 21300000, guid: 0aedb3affb304ce589eb86687d8f4e35, type: 3}
+    - {fileID: 21300000, guid: f06832240dbf4c7b9908261e6b718939, type: 3}
+    - {fileID: 21300000, guid: c6f0c701f0b9425cb5ede1db135685d8, type: 3}
+    - {fileID: 21300000, guid: 624c9561db014d85a9aee65343b71010, type: 3}
+    - {fileID: 21300000, guid: 015fe7e3148349559ba8cc2b81b829f9, type: 3}
+    - {fileID: 21300000, guid: c59b328421a24bcfaa2d71bc397b9db2, type: 3}
+    - {fileID: 21300000, guid: 6798a025e6bd4143a49cca581eb86710, type: 3}
+    - {fileID: 21300000, guid: 99ee4b734a0a433ab768f07adff60068, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - c6f0c701f0b9425cb5ede1db135685d8: 21300000
+    - 624c9561db014d85a9aee65343b71010: 21300000
+    - 10ca8f71d90f4b6abee0613de4551e90: 21300000
+    - 99ee4b734a0a433ab768f07adff60068: 21300000
+    - 015fe7e3148349559ba8cc2b81b829f9: 21300000
+    - f06832240dbf4c7b9908261e6b718939: 21300000
+    - c59b328421a24bcfaa2d71bc397b9db2: 21300000
+    - 6798a025e6bd4143a49cca581eb86710: 21300000
+    - 0aedb3affb304ce589eb86687d8f4e35: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: c6f0c701f0b9425cb5ede1db135685d8, type: 3}
+  - {fileID: 21300000, guid: 624c9561db014d85a9aee65343b71010, type: 3}
+  - {fileID: 21300000, guid: 10ca8f71d90f4b6abee0613de4551e90, type: 3}
+  - {fileID: 21300000, guid: 99ee4b734a0a433ab768f07adff60068, type: 3}
+  - {fileID: 21300000, guid: 015fe7e3148349559ba8cc2b81b829f9, type: 3}
+  - {fileID: 21300000, guid: f06832240dbf4c7b9908261e6b718939, type: 3}
+  - {fileID: 21300000, guid: c59b328421a24bcfaa2d71bc397b9db2, type: 3}
+  - {fileID: 21300000, guid: 6798a025e6bd4143a49cca581eb86710, type: 3}
+  - {fileID: 21300000, guid: 0aedb3affb304ce589eb86687d8f4e35, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - Btn_Ctrl_Jump
+  - Btn_Ctrl_Right
+  - Btn_Circle_Pause
+  - Panel_GamePopup
+  - Ribbon_StageClear
+  - Btn_Ctrl_Left
+  - Jelly_Fail_Sad
+  - Jelly_Fail_Icon
+  - HUD_ScoreBar
+  m_RenderDataMap: {}
+  m_Tag: Atlas_GameUI
+  m_IsVariant: 0
