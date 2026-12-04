@@ -8,6 +8,7 @@ public class LobbySceneUI : MonoBehaviour
     [Header("Managers")]
     [SerializeField] private WindowManager _windowManager;
     [SerializeField] private PopupManager _popupManager;
+    [SerializeField] private LobbyJellyShowcase _jellyShowcase;
 
     [Header("1. Control Select Window UI")]
     [SerializeField] private Image _controlSelectBG;
@@ -17,9 +18,10 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image[] _arrControlLabelImg;
     [SerializeField] private Image _controlPreviewImg;
     [SerializeField] private Sprite[] _arrControlPreviewSprite;
-    [SerializeField] private Text _controlPreviewDescTxt;
-    [SerializeField] private Sprite _controlSelectedSprite;
-    [SerializeField] private Sprite _controlNormalSprite;
+    [SerializeField] private Sprite _controlTabSelectedSprite;
+    [SerializeField] private Sprite _controlTabNormalSprite;
+    [SerializeField] private Image _controlPreviewDiagramImg;
+    [SerializeField] private Text _controlDescTxt;
     [SerializeField] private Image _confirmBtnBG;
     [SerializeField] private Button _confirmBtn;
     [SerializeField] private Image _confirmLabelImg;
@@ -51,6 +53,8 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image[] _arrSkinLockImg;
     [SerializeField] private Image _skinPreviewBG;
     [SerializeField] private Image _skinPreviewImg;
+    [SerializeField] private Sprite _skinSlotNormalSprite;
+    [SerializeField] private Sprite _skinSlotSelectedSprite;
 
     [Header("4. Stage Window UI")]
     [SerializeField] private Image _stageBG;
@@ -76,6 +80,8 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _stageStartBtnBG;
     [SerializeField] private Button _stageStartBtn;
     [SerializeField] private Image _stageStartLabelImg;
+    [SerializeField] private Sprite _stageStarGoldSprite;
+    [SerializeField] private Sprite _stageStarEmptySprite;
 
     [Header("5. Setting Popup UI")]
     [SerializeField] private Image _settingPopupBG;
@@ -96,7 +102,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _sfxHandleImg;
     [SerializeField] private Image _controlChangeBtnImg;
     [SerializeField] private Button _controlChangeBtn;
-    [SerializeField] private Button[] _arrSettingControlBtn;
+    [SerializeField] private Text _settingCurControlTxt;
 
     [Header("6. Mission Popup UI (Mission & Gold use Text)")]
     [SerializeField] private Image _missionPopupBG;
@@ -119,6 +125,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Button _noBtn;
     [SerializeField] private Image _noticePopupBG;
     [SerializeField] private Image _noticeMsgImg;
+    [SerializeField] private Text _noticeMsgTxt;
     [SerializeField] private Image _noticeOkBtnImg;
     [SerializeField] private Button _noticeOkBtn;
 
@@ -128,6 +135,40 @@ public class LobbySceneUI : MonoBehaviour
     private int _selectedStageIndex = 0;
     private SaveLoadManager _saveLoadManager;
     private SaveLoadData _saveLoadData;
+    private Text _skinPreviewNameTxt;
+    private Text _skinPreviewDescTxt;
+
+    private static readonly string[] ControlModeNames =
+    {
+        "화면 3분할",
+        "버튼 조작",
+        "스와이프"
+    };
+
+    private static readonly string[] ControlGuideDescs =
+    {
+        "화면 좌/우를 터치하여 방향을 전환하고,\n중앙을 터치해 점프하세요!",
+        "하단 좌/우 버튼으로 방향을 전환하고,\n가운데 점프 버튼으로 점프하세요!",
+        "좌우로 스와이프하여 방향을 전환하고,\n화면을 탭해 점프하세요!"
+    };
+
+    private static readonly string[] SkinDisplayNames =
+    {
+        "Blue", "Yellow", "Mint", "Pink", "Purple", "Gray", "Gold", "Starry", "Ice"
+    };
+
+    private static readonly string[] SkinDisplayDescs =
+    {
+        "기본 슬라임",
+        "상큼 레몬 슬라임",
+        "시원 민트 슬라임",
+        "달콤 피치 슬라임",
+        "신비 라벤더 슬라임",
+        "구름 그레이 슬라임",
+        "반짝 골드 슬라임",
+        "별빛 갤럭시 슬라임",
+        "얼음 스카이 슬라임"
+    };
 
     private void Awake()
     {
@@ -147,14 +188,6 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         bool isControlInit = UIManager.Instance != null && UIManager.Instance.IsControlInitialized();
-        EControlType savedControlType = (isControlInit && UIManager.Instance != null)
-            ? UIManager.Instance.ECurControlType
-            : EControlType.TouchThreeSplit;
-
-        _ePendingControlType = savedControlType;
-        RefreshControlSelectVisual(_ePendingControlType);
-        RefreshSettingControlVisual(savedControlType);
-
         if (_windowManager != null)
         {
             _windowManager.HideLoading();
@@ -162,8 +195,11 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         LoadGameData();
+        _ePendingControlType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : EControlType.TouchThreeSplit;
+        RefreshControlSelectVisuals(_ePendingControlType);
         UpdateModeButtonVisuals();
         RefreshStageSelection(0);
+        ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
 
         if (MissionManager.Instance != null)
         {
@@ -291,7 +327,17 @@ public class LobbySceneUI : MonoBehaviour
             }
 
             _arrStageLockImg[i].gameObject.SetActive(!isUnlocked);
+
+            // 스테이지 클리어 별 개수 갱신
+            int starCnt = 0;
+            if (_saveLoadData != null && _saveLoadData.ListStageSaveData != null && i < _saveLoadData.ListStageSaveData.Count)
+            {
+                starCnt = _saveLoadData.ListStageSaveData[i].StarCnt;
+            }
+            UpdateStageCardStars(i, starCnt);
         }
+
+        RefreshStageSelection(_selectedStageIndex);
     }
 
     private void BindButtons()
@@ -318,12 +364,23 @@ public class LobbySceneUI : MonoBehaviour
         if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(OpenSettingPopup);
         if (_settingCloseBtn != null) _settingCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Setting));
 
-        if (_skinBtn != null) _skinBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Skin));
+        if (_skinBtn != null) _skinBtn.onClick.AddListener(() =>
+        {
+            _windowManager.ShowWindow(EWindowType.Skin);
+            EnsureJellyShowcase();
+            if (_jellyShowcase != null) _jellyShowcase.SetViewMode(true);
+            ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
+        });
         if (_stageBtn != null) _stageBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Stage));
         if (_missionBtn != null) _missionBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Mission));
         if (_missionCloseBtn != null) _missionCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Mission));
 
-        if (_skinBackBtn != null) _skinBackBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Lobby));
+        if (_skinBackBtn != null) _skinBackBtn.onClick.AddListener(() =>
+        {
+            _windowManager.ShowWindow(EWindowType.Lobby);
+            EnsureJellyShowcase();
+            if (_jellyShowcase != null) _jellyShowcase.SetViewMode(false);
+        });
         if (_stageBackBtn != null) _stageBackBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Lobby));
 
         // 모드 선택 버튼 바인딩 (일반 모드 vs 무한 모드)
@@ -337,16 +394,18 @@ public class LobbySceneUI : MonoBehaviour
             _infiniteModeBtn.onClick.AddListener(() => OnClickModeButton(EGameModeType.Infinite));
         }
 
-        if (_arrSettingControlBtn != null)
+        if (_controlChangeBtn != null)
         {
-            for (int i = 0; i < _arrSettingControlBtn.Length; i++)
+            _controlChangeBtn.onClick.AddListener(() =>
             {
-                int index = i;
-                if (_arrSettingControlBtn[i] != null)
+                _popupManager.HidePopup(EPopupType.Setting);
+                if (UIManager.Instance != null)
                 {
-                    _arrSettingControlBtn[i].onClick.AddListener(() => OnClickSettingControlOption((EControlType)index));
+                    _ePendingControlType = UIManager.Instance.ECurControlType;
                 }
-            }
+                RefreshControlSelectVisuals(_ePendingControlType);
+                _windowManager.ShowWindow(EWindowType.ControlSelect);
+            });
         }
 
         if (_arrSkinSlotBtn != null)
@@ -432,34 +491,62 @@ public class LobbySceneUI : MonoBehaviour
         }
     }
 
-    private void OpenSettingPopup()
-    {
-        EControlType curType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : _ePendingControlType;
-        RefreshSettingControlVisual(curType);
-
-        if (_popupManager != null)
-        {
-            _popupManager.ShowPopup(EPopupType.Setting);
-        }
-    }
-
     private void OnClickControlOption(EControlType controlType)
     {
         _ePendingControlType = controlType;
-        RefreshControlSelectVisual(controlType);
+        RefreshControlSelectVisuals(controlType);
     }
 
-    private void OnClickSettingControlOption(EControlType controlType)
+    private void RefreshControlSelectVisuals(EControlType controlType)
     {
-        _ePendingControlType = controlType;
+        int idx = (int)controlType;
 
-        if (UIManager.Instance != null)
+        if (_arrControlBtn != null)
         {
-            UIManager.Instance.SaveControlType(controlType);
+            for (int i = 0; i < _arrControlBtn.Length; i++)
+            {
+                if (_arrControlBtn[i] == null) continue;
+                Image pillImg = _arrControlBtn[i].targetGraphic as Image;
+                if (pillImg == null || pillImg.gameObject == _arrControlBtn[i].gameObject) continue;
+
+                bool isSelected = (i == idx);
+                Sprite targetSprite = isSelected ? _controlTabSelectedSprite : _controlTabNormalSprite;
+                if (targetSprite != null)
+                {
+                    pillImg.sprite = targetSprite;
+                }
+                pillImg.color = isSelected ? Color.white : new Color(0.92f, 0.90f, 0.98f, 0.96f);
+                pillImg.transform.localScale = isSelected ? new Vector3(1.03f, 1.03f, 1f) : new Vector3(0.96f, 0.96f, 1f);
+            }
         }
 
-        RefreshSettingControlVisual(controlType);
-        RefreshControlSelectVisual(controlType);
+        Image previewTarget = _controlPreviewDiagramImg != null ? _controlPreviewDiagramImg : _controlPreviewImg;
+        if (previewTarget != null && _arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
+        {
+            previewTarget.sprite = _arrControlPreviewSprite[idx];
+        }
+
+        if (_controlDescTxt != null && idx >= 0 && idx < ControlGuideDescs.Length)
+        {
+            _controlDescTxt.text = ControlGuideDescs[idx];
+        }
+    }
+
+    private void OpenSettingPopup()
+    {
+        if (UIManager.Instance != null)
+        {
+            _ePendingControlType = UIManager.Instance.ECurControlType;
+        }
+        RefreshSettingControlText(_ePendingControlType);
+        _popupManager.ShowPopup(EPopupType.Setting);
+    }
+
+    private void RefreshSettingControlText(EControlType controlType)
+    {
+        if (_settingCurControlTxt == null) return;
+        int idx = Mathf.Clamp((int)controlType, 0, ControlModeNames.Length - 1);
+        _settingCurControlTxt.text = $"현재: {ControlModeNames[idx]}";
     }
 
     private void OnClickConfirmControl()
@@ -469,100 +556,9 @@ public class LobbySceneUI : MonoBehaviour
             UIManager.Instance.SaveControlType(_ePendingControlType);
         }
 
-        RefreshSettingControlVisual(_ePendingControlType);
+        RefreshSettingControlText(_ePendingControlType);
         _windowManager.ShowWindow(EWindowType.Lobby);
-    }
-
-    private void RefreshControlSelectVisual(EControlType controlType)
-    {
-        UpdateControlButtonVisuals(_arrControlBtn, _arrControlBtnImg, controlType);
-
-        int idx = (int)controlType;
-        if (_controlPreviewImg != null && _arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
-        {
-            _controlPreviewImg.sprite = _arrControlPreviewSprite[idx];
-        }
-
-        if (_controlPreviewDescTxt == null && _controlPreviewImg != null)
-        {
-            Transform descObj = _controlPreviewImg.transform.Find("CJ_CardPanel/CJ_ControlPreviewDesc");
-            if (descObj != null)
-            {
-                _controlPreviewDescTxt = descObj.GetComponent<Text>();
-            }
-        }
-
-        if (_controlPreviewDescTxt != null)
-        {
-            _controlPreviewDescTxt.text = GetControlDescription(controlType);
-        }
-    }
-
-    private void RefreshSettingControlVisual(EControlType controlType)
-    {
-        UpdateControlButtonVisuals(_arrSettingControlBtn, null, controlType);
-    }
-
-    private void UpdateControlButtonVisuals(Button[] buttons, Image[] fallbackImages, EControlType selectedType)
-    {
-        if (buttons == null)
-        {
-            return;
-        }
-
-        int selectedIdx = (int)selectedType;
-        for (int i = 0; i < buttons.Length; i++)
-        {
-            Image targetImg = null;
-            if (buttons[i] != null && buttons[i].targetGraphic is Image graphicImg)
-            {
-                targetImg = graphicImg;
-            }
-            else if (fallbackImages != null && i < fallbackImages.Length)
-            {
-                targetImg = fallbackImages[i];
-            }
-
-            if (targetImg == null)
-            {
-                continue;
-            }
-
-            bool isSelected = (i == selectedIdx);
-            Sprite targetSprite = isSelected ? _controlSelectedSprite : _controlNormalSprite;
-            if (targetSprite != null)
-            {
-                targetImg.sprite = targetSprite;
-                if (targetImg.type == Image.Type.Sliced)
-                {
-                    RectTransform rt = buttons[i] != null ? buttons[i].transform as RectTransform : targetImg.rectTransform;
-                    float height = rt != null ? rt.rect.height : 0f;
-                    if (height <= 0f && rt != null)
-                    {
-                        height = rt.sizeDelta.y;
-                    }
-                    if (height > 0f)
-                    {
-                        targetImg.pixelsPerUnitMultiplier = Mathf.Max(0.05f, targetSprite.rect.height / height);
-                    }
-                }
-            }
-        }
-    }
-
-    private static string GetControlDescription(EControlType controlType)
-    {
-        switch (controlType)
-        {
-            case EControlType.TouchThreeSplit:
-                return "화면 좌우를 터치하여\n방향을 전환하고, 가운데 터치로 점프하세요!";
-            case EControlType.BottomButton:
-                return "하단 좌우 버튼으로\n방향을 전환하고, 점프 버튼으로 점프하세요!";
-            case EControlType.Swipe:
-                return "좌우로 스와이프하여\n방향을 전환하고, 탭으로 점프하세요!";
-            default:
-                return string.Empty;
-        }
+        ShowNotice("조작 방식이 설정되었습니다!");
     }
 
     private void OnClickSkinSlot(int slotIndex)
@@ -570,13 +566,87 @@ public class LobbySceneUI : MonoBehaviour
         bool isLocked = _arrSkinLockImg != null && slotIndex < _arrSkinLockImg.Length && _arrSkinLockImg[slotIndex] != null && _arrSkinLockImg[slotIndex].gameObject.activeSelf;
         if (isLocked)
         {
-            _popupManager.ShowPopup(EPopupType.Notice);
+            ShowNotice("아직 해금되지 않은\n스킨입니다.");
             return;
         }
 
         if (UIManager.Instance != null)
         {
             UIManager.Instance.SaveSelectedSkin(slotIndex);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("SelectedSkinIndex", slotIndex);
+            PlayerPrefs.Save();
+        }
+
+        ApplySelectedSkinVisual(slotIndex, true);
+    }
+
+    private int GetSavedSkinIndex()
+    {
+        return UIManager.Instance != null
+            ? UIManager.Instance.SelectedSkinIndex
+            : PlayerPrefs.GetInt("SelectedSkinIndex", 0);
+    }
+
+    private void EnsureJellyShowcase()
+    {
+        if (_jellyShowcase == null)
+        {
+            _jellyShowcase = Object.FindFirstObjectByType<LobbyJellyShowcase>();
+        }
+    }
+
+    private void CacheSkinPreviewTexts()
+    {
+        if (_skinPreviewBG == null || (_skinPreviewNameTxt != null && _skinPreviewDescTxt != null))
+        {
+            return;
+        }
+
+        Text[] texts = _skinPreviewBG.GetComponentsInChildren<Text>(true);
+        foreach (Text t in texts)
+        {
+            if (t.name != "CJ_Text") continue;
+            if (t.fontSize >= 60 && _skinPreviewNameTxt == null)
+            {
+                _skinPreviewNameTxt = t;
+            }
+            else if (_skinPreviewDescTxt == null)
+            {
+                _skinPreviewDescTxt = t;
+            }
+        }
+    }
+
+    /// <summary> 장착된 스킨을 3D 로비/프리뷰 쇼케이스, 스킨 정보 텍스트, 슬롯 선택 테두리에 반영 </summary>
+    public void ApplySelectedSkinVisual(int skinIndex, bool playJump)
+    {
+        EnsureJellyShowcase();
+        if (_jellyShowcase != null)
+        {
+            _jellyShowcase.ShowSkin(skinIndex, playJump);
+        }
+
+        CacheSkinPreviewTexts();
+        int safeIdx = Mathf.Clamp(skinIndex, 0, SkinDisplayNames.Length - 1);
+        if (_skinPreviewNameTxt != null) _skinPreviewNameTxt.text = SkinDisplayNames[safeIdx];
+        if (_skinPreviewDescTxt != null) _skinPreviewDescTxt.text = SkinDisplayDescs[safeIdx];
+
+        if (_arrSkinSlotBtn != null && (_skinSlotNormalSprite != null || _skinSlotSelectedSprite != null))
+        {
+            for (int i = 0; i < _arrSkinSlotBtn.Length; i++)
+            {
+                if (_arrSkinSlotBtn[i] == null) continue;
+                Image slotFrame = _arrSkinSlotBtn[i].targetGraphic as Image;
+                if (slotFrame == null) continue;
+                Sprite targetSp = (i == skinIndex) ? _skinSlotSelectedSprite : _skinSlotNormalSprite;
+                if (targetSp != null)
+                {
+                    slotFrame.sprite = targetSp;
+                }
+            }
         }
     }
 
@@ -585,7 +655,7 @@ public class LobbySceneUI : MonoBehaviour
         bool isLocked = _arrStageLockImg != null && stageIndex < _arrStageLockImg.Length && _arrStageLockImg[stageIndex] != null && _arrStageLockImg[stageIndex].gameObject.activeSelf;
         if (isLocked)
         {
-            _popupManager.ShowPopup(EPopupType.Notice);
+            ShowNotice("이전 스테이지를 클리어하면\n해금됩니다.");
             return;
         }
 
@@ -602,10 +672,51 @@ public class LobbySceneUI : MonoBehaviour
 
         for (int i = 0; i < _arrStageLayout.Length; i++)
         {
+            bool isSelected = (i == selectedIndex);
             if (_arrStageLayout[i] != null)
             {
-                _arrStageLayout[i].preferredWidth = (i == selectedIndex) ? 520f : 100f;
+                _arrStageLayout[i].preferredWidth = isSelected ? 520f : 100f;
             }
+
+            Transform itemT = _arrStageLayout[i] != null ? _arrStageLayout[i].transform : null;
+            if (itemT == null) continue;
+
+            bool isLocked = _arrStageLockImg != null && i < _arrStageLockImg.Length && _arrStageLockImg[i] != null && _arrStageLockImg[i].gameObject.activeSelf;
+
+            Transform detail = itemT.Find("CJ_StageDetail");
+            if (detail != null)
+            {
+                detail.gameObject.SetActive(isSelected && !isLocked);
+            }
+
+            Transform compactNum = itemT.Find("CJ_StageCompactNum");
+            if (compactNum != null)
+            {
+                compactNum.gameObject.SetActive(!isSelected && !isLocked);
+            }
+        }
+    }
+
+    private void UpdateStageCardStars(int stageIndex, int starCount)
+    {
+        if (_arrStageLayout == null || stageIndex < 0 || stageIndex >= _arrStageLayout.Length || _arrStageLayout[stageIndex] == null)
+        {
+            return;
+        }
+
+        Transform starsGroup = _arrStageLayout[stageIndex].transform.Find("CJ_StageDetail/StarsGroup");
+        if (starsGroup == null) return;
+
+        for (int s = 0; s < 3; s++)
+        {
+            Transform starT = starsGroup.Find($"Star_{s + 1}");
+            if (starT == null) continue;
+            Image starImg = starT.GetComponent<Image>();
+            if (starImg == null) continue;
+
+            bool earned = s < starCount;
+            if (earned && _stageStarGoldSprite != null) starImg.sprite = _stageStarGoldSprite;
+            else if (!earned && _stageStarEmptySprite != null) starImg.sprite = _stageStarEmptySprite;
         }
     }
 
@@ -622,7 +733,7 @@ public class LobbySceneUI : MonoBehaviour
         if (modeType == EGameModeType.Infinite)
         {
             // 무한 모드는 아직 제작되지 않았으므로 알림 팝업 노출
-            _popupManager.ShowPopup(EPopupType.Notice);
+            ShowNotice("챌린지 모드는\n준비 중입니다!");
             return;
         }
 
@@ -638,18 +749,30 @@ public class LobbySceneUI : MonoBehaviour
 
     private void UpdateModeButtonVisuals()
     {
+        // 부모 사각 Image는 투명 유지 (둥근 CJ_Button 자식 뒤로 사각 배경이 보이지 않도록)
         if (_normalModeBtnImg != null)
         {
-            _normalModeBtnImg.color = (_eCurGameModeType == EGameModeType.Normal) 
-                ? new Color(0.05f, 0.65f, 0.98f, 1f) 
-                : new Color(0.18f, 0.32f, 0.55f, 1f);
+            _normalModeBtnImg.color = new Color(1f, 1f, 1f, 0f);
         }
 
         if (_infiniteModeBtnImg != null)
         {
-            _infiniteModeBtnImg.color = (_eCurGameModeType == EGameModeType.Infinite)
-                ? new Color(0.05f, 0.65f, 0.98f, 1f)
-                : new Color(0.18f, 0.32f, 0.55f, 0.6f);
+            _infiniteModeBtnImg.color = new Color(1f, 1f, 1f, 0f);
+        }
+
+        ApplyModePillVisual(_normalModeBtn, _eCurGameModeType == EGameModeType.Normal);
+        ApplyModePillVisual(_infiniteModeBtn, _eCurGameModeType == EGameModeType.Infinite);
+    }
+
+    private void ApplyModePillVisual(Button btn, bool isSelected)
+    {
+        if (btn == null) return;
+
+        Image pillImg = btn.targetGraphic as Image;
+        if (pillImg != null && pillImg.gameObject != btn.gameObject)
+        {
+            pillImg.color = isSelected ? Color.white : new Color(0.80f, 0.78f, 0.90f, 0.92f);
+            pillImg.transform.localScale = isSelected ? Vector3.one : new Vector3(0.96f, 0.96f, 1f);
         }
     }
 
@@ -716,6 +839,45 @@ public class LobbySceneUI : MonoBehaviour
             }
 
             _confirmStageDescTxt.text = desc;
+        }
+    }
+
+    private void CacheNoticeMsgText()
+    {
+        if (_noticeMsgTxt != null || _noticePopupBG == null)
+        {
+            return;
+        }
+
+        Transform cjText = _noticePopupBG.transform.Find("CJ_Back/CJ_Text");
+        if (cjText != null)
+        {
+            _noticeMsgTxt = cjText.GetComponent<Text>();
+            if (_noticeMsgTxt != null) return;
+        }
+
+        foreach (Text t in _noticePopupBG.GetComponentsInChildren<Text>(true))
+        {
+            if (t.name == "CJ_Text")
+            {
+                _noticeMsgTxt = t;
+                return;
+            }
+        }
+    }
+
+    /// <summary> 알림 팝업 문구를 상황에 맞게 교체한 뒤 표시 </summary>
+    public void ShowNotice(string message)
+    {
+        CacheNoticeMsgText();
+        if (_noticeMsgTxt != null)
+        {
+            _noticeMsgTxt.text = message;
+        }
+
+        if (_popupManager != null)
+        {
+            _popupManager.ShowPopup(EPopupType.Notice);
         }
     }
 

@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Atlas_CollectJelliesUI
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 1
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 102900000, guid: 7281f9593c587aa4e98865daf7572f98, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 86399a20f9867d441a8f5783f27e04a9: 21300000
+    - 6e5bbf209cfd5c443ac6c87637a7cfa0: 21300000
+    - c0b9d4702c55aa241a88b5495986c0ad: 21300000
+    - bf080e708b9b7c84191a0e088f0cea70: 21300000
+    - 6685ece03cae1124ca34b4a79649a324: 21300000
+    - f05e9741f8025c841ade2487407a5bcd: 21300000
+    - 2a54bc61bef659e45bd6b425438d7729: 21300000
+    - 2a159a71c82b4e35884a6fab6b96a430: 21300000
+    - e5561192c3f825b49b4b469b1915424c: 21300000
+    - 3014a123f611e5349b2600b554db3a24: 21300000
+    - d7c6c8a3b69fd3a489c770b1a5438343: 21300000
+    - 8f6ea9a345e3d0746b296411e2b48b22: 21300000
+    - 51100aa3ba0106344be063a53873a7b8: 21300000
+    - c8b6c4d32e1bbc24db659559f73c5333: 21300000
+    - 7e234be393ffe83418d933ccc2d8112a: 21300000
+    - b5366e5487069894aa6814352079364b: 21300000
+    - 40ce25d4868af7b46af25969103ad8ad: 21300000
+    - 8d8158d4d9e14a44490ac1b16627a482: 21300000
+    - 6f8e2f157e3380742a4f705ca6d69d4a: 21300000
+    - 4c9dd1358cd5e944c869aca1dba7ddb5: 21300000
+    - c225fc5534286aa4fba74acad2d93af7: 21300000
+    - 3a77683687ad5984f90c2bd3acb81307: 21300000
+    - f06ef4468d213d7418efaefd17f25783: 21300000
+    - d44962d64e9d12146abdce441d930263: 21300000
+    - 239070175412bd447abe30bdda85eec5: 21300000
+    - aaaa1f4705c51eb4d951b19606f1463e: 21300000
+    - 508cc787eed6f1b46854ff695cca651c: 21300000
+    - 890cd0c7e19d0a44f8cffe89fecaa6c1: 21300000
+    - 5e1d04c7fd5cf2a4bb5d6e7d6fd9943c: 21300000
+    - 78c847f7594802c449261b81dde5a701: 21300000
+    - 273389387cf1e9349a74e18c7fa8cbb5: 21300000
+    - d6e1bec897caaeb4c9c62eabd808df8e: 21300000
+    - 71417f099edac6749ab5dc261aabab18: 21300000
+    - fc38852a6be29e648ad93155839f3bbe: 21300000
+    - fe677a4a418f55045a2c11f244640dcc: 21300000
+    - f079139a0fa6f1741b8411de598ebcdd: 21300000
+    - aa7c9c9ab668ef64897db8e2a5319eb7: 21300000
+    - e7f3cdeba2d56ad44a523666484b4dbd: 21300000
+    - e0f3686c424dc4241a6fb9ca92971bd7: 21300000
+    - bdcbb1acfc7c1ac4a88eb4dc7534b46e: 21300000
+    - ca6d8accf6970ac469aca06bec713a77: 21300000
+    - b15f6bec603407048a9704f40326b7f3: 21300000
+    - 2e4c152d331a3f047ab73b80af49e2d3: 21300000
+    - 4cbc357dcf82c6343b10c72474dc1330: 21300000
+    - 35c67b8e87e441149a85dab7b48147ee: 21300000
+    - ac1dcfce462138c4180a600468a8d82b: 21300000
+    - a9642adef215d724b9c29fde6a93fc02: 21300000
+    - 3189c60f5f68e0c4aa234dd058a5de70: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: 86399a20f9867d441a8f5783f27e04a9, type: 3}
+  - {fileID: 21300000, guid: 6e5bbf209cfd5c443ac6c87637a7cfa0, type: 3}
+  - {fileID: 21300000, guid: c0b9d4702c55aa241a88b5495986c0ad, type: 3}
+  - {fileID: 21300000, guid: bf080e708b9b7c84191a0e088f0cea70, type: 3}
+  - {fileID: 21300000, guid: 6685ece03cae1124ca34b4a79649a324, type: 3}
+  - {fileID: 21300000, guid: f05e9741f8025c841ade2487407a5bcd, type: 3}
+  - {fileID: 21300000, guid: 2a54bc61bef659e45bd6b425438d7729, type: 3}
+  - {fileID: 21300000, guid: 2a159a71c82b4e35884a6fab6b96a430, type: 3}
+  - {fileID: 21300000, guid: e5561192c3f825b49b4b469b1915424c, type: 3}
+  - {fileID: 21300000, guid: 3014a123f611e5349b2600b554db3a24, type: 3}
+  - {fileID: 21300000, guid: d7c6c8a3b69fd3a489c770b1a5438343, type: 3}
+  - {fileID: 21300000, guid: 8f6ea9a345e3d0746b296411e2b48b22, type: 3}
+  - {fileID: 21300000, guid: 51100aa3ba0106344be063a53873a7b8, type: 3}
+  - {fileID: 21300000, guid: c8b6c4d32e1bbc24db659559f73c5333, type: 3}
+  - {fileID: 21300000, guid: 7e234be393ffe83418d933ccc2d8112a, type: 3}
+  - {fileID: 21300000, guid: b5366e5487069894aa6814352079364b, type: 3}
+  - {fileID: 21300000, guid: 40ce25d4868af7b46af25969103ad8ad, type: 3}
+  - {fileID: 21300000, guid: 8d8158d4d9e14a44490ac1b16627a482, type: 3}
+  - {fileID: 21300000, guid: 6f8e2f157e3380742a4f705ca6d69d4a, type: 3}
+  - {fileID: 21300000, guid: 4c9dd1358cd5e944c869aca1dba7ddb5, type: 3}
+  - {fileID: 21300000, guid: c225fc5534286aa4fba74acad2d93af7, type: 3}
+  - {fileID: 21300000, guid: 3a77683687ad5984f90c2bd3acb81307, type: 3}
+  - {fileID: 21300000, guid: f06ef4468d213d7418efaefd17f25783, type: 3}
+  - {fileID: 21300000, guid: d44962d64e9d12146abdce441d930263, type: 3}
+  - {fileID: 21300000, guid: 239070175412bd447abe30bdda85eec5, type: 3}
+  - {fileID: 21300000, guid: aaaa1f4705c51eb4d951b19606f1463e, type: 3}
+  - {fileID: 21300000, guid: 508cc787eed6f1b46854ff695cca651c, type: 3}
+  - {fileID: 21300000, guid: 890cd0c7e19d0a44f8cffe89fecaa6c1, type: 3}
+  - {fileID: 21300000, guid: 5e1d04c7fd5cf2a4bb5d6e7d6fd9943c, type: 3}
+  - {fileID: 21300000, guid: 78c847f7594802c449261b81dde5a701, type: 3}
+  - {fileID: 21300000, guid: 273389387cf1e9349a74e18c7fa8cbb5, type: 3}
+  - {fileID: 21300000, guid: d6e1bec897caaeb4c9c62eabd808df8e, type: 3}
+  - {fileID: 21300000, guid: 71417f099edac6749ab5dc261aabab18, type: 3}
+  - {fileID: 21300000, guid: fc38852a6be29e648ad93155839f3bbe, type: 3}
+  - {fileID: 21300000, guid: fe677a4a418f55045a2c11f244640dcc, type: 3}
+  - {fileID: 21300000, guid: f079139a0fa6f1741b8411de598ebcdd, type: 3}
+  - {fileID: 21300000, guid: aa7c9c9ab668ef64897db8e2a5319eb7, type: 3}
+  - {fileID: 21300000, guid: e7f3cdeba2d56ad44a523666484b4dbd, type: 3}
+  - {fileID: 21300000, guid: e0f3686c424dc4241a6fb9ca92971bd7, type: 3}
+  - {fileID: 21300000, guid: bdcbb1acfc7c1ac4a88eb4dc7534b46e, type: 3}
+  - {fileID: 21300000, guid: ca6d8accf6970ac469aca06bec713a77, type: 3}
+  - {fileID: 21300000, guid: b15f6bec603407048a9704f40326b7f3, type: 3}
+  - {fileID: 21300000, guid: 2e4c152d331a3f047ab73b80af49e2d3, type: 3}
+  - {fileID: 21300000, guid: 4cbc357dcf82c6343b10c72474dc1330, type: 3}
+  - {fileID: 21300000, guid: 35c67b8e87e441149a85dab7b48147ee, type: 3}
+  - {fileID: 21300000, guid: ac1dcfce462138c4180a600468a8d82b, type: 3}
+  - {fileID: 21300000, guid: a9642adef215d724b9c29fde6a93fc02, type: 3}
+  - {fileID: 21300000, guid: 3189c60f5f68e0c4aa234dd058a5de70, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - Card_Mission
+  - Slime_Yellow
+  - Btn_Circle_Close
+  - Slot_Selected
+  - Panel_Cream
+  - Plaque_Simple
+  - Slime_Purple
+  - Slime_Front
+  - Slime_Pink
+  - Slider_Track
+  - Cube_Stairs
+  - Btn_Circle_Back
+  - Btn_Yellow
+  - Frame_Sky
+  - Card_Skin
+  - Plaque_Ornate
+  - Btn_Circle_Music
+  - Gauge_Fill
+  - Castle_Island
+  - Frame_Card
+  - Gauge_Track
+  - Slime_Ice
+  - Star_Gold
+  - Slider_Fill
+  - Btn_Lavender
+  - Btn_Yellow_Start
+  - Slime_Mint
+  - Slot
+  - Btn_Circle_Speaker
+  - Ornament_Top
+  - Star_Empty
+  - Card_Stage
+  - Slime
+  - Chip_Currency
+  - Slime_Gold
+  - Sky_Gradient
+  - Cube_Yellow
+  - Logo
+  - Slime_Starry
+  - Badge_Alert
+  - Bar_Light
+  - Icon_Lock
+  - Slime_Blue
+  - Slider_Knob
+  - Btn_Circle_Gear
+  - Btn_Purple_Sparkle
+  - Slime_Gray
+  - Panel_Tip
+  m_RenderDataMap: {}
+  m_Tag: Atlas_CollectJelliesUI
+  m_IsVariant: 0
