@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class RotateAction : MonoBehaviour
@@ -8,6 +10,8 @@ public class RotateAction : MonoBehaviour
     [SerializeField] private float _rotationSpeed = 1000f;
     [SerializeField] private float _swipDistance = 70f;
     
+    private static readonly List<RaycastResult> _uiRaycastResults = new List<RaycastResult>();
+
     private Transform _transform;
     private Pointer _pressPointer;
     private Vector2 _startDirection;
@@ -35,19 +39,35 @@ public class RotateAction : MonoBehaviour
 
     private void OnDisable()
     {
+        _pressPointer = null;
         _rotateAction.Disable();
     }
 
     private void CheckSlide()
     {
+        if (Time.timeScale <= 0f)
+        {
+            _pressPointer = null;
+            return;
+        }
+
         if (_rotateAction.WasPressedThisFrame())
         {
-            _pressPointer = _rotateAction.activeControl?.device as Pointer;
-            if (_pressPointer == null)
+            Pointer pointer = _rotateAction.activeControl?.device as Pointer;
+            if (pointer == null)
             {
                 return;
             }
-            _startDirection = _pressPointer.position.ReadValue();
+
+            Vector2 pressPos = pointer.position.ReadValue();
+            if (IsPointerOverUI(pressPos))
+            {
+                _pressPointer = null;
+                return;
+            }
+
+            _pressPointer = pointer;
+            _startDirection = pressPos;
         }
 
         if (_rotateAction.WasReleasedThisFrame() && _pressPointer != null)
@@ -70,6 +90,23 @@ public class RotateAction : MonoBehaviour
                 //모바일 점프
             }
         }
+    }
+
+    private bool IsPointerOverUI(Vector2 screenPosition)
+    {
+        if (EventSystem.current == null)
+        {
+            return false;
+        }
+
+        PointerEventData eventData = new PointerEventData(EventSystem.current)
+        {
+            position = screenPosition
+        };
+
+        _uiRaycastResults.Clear();
+        EventSystem.current.RaycastAll(eventData, _uiRaycastResults);
+        return _uiRaycastResults.Count > 0;
     }
     
     private void OnRotate()
