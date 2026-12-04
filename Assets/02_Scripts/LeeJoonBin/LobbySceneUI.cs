@@ -18,6 +18,10 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image[] _arrControlLabelImg;
     [SerializeField] private Image _controlPreviewImg;
     [SerializeField] private Sprite[] _arrControlPreviewSprite;
+    [SerializeField] private Sprite _controlTabSelectedSprite;
+    [SerializeField] private Sprite _controlTabNormalSprite;
+    [SerializeField] private Image _controlPreviewDiagramImg;
+    [SerializeField] private Text _controlDescTxt;
     [SerializeField] private Image _confirmBtnBG;
     [SerializeField] private Button _confirmBtn;
     [SerializeField] private Image _confirmLabelImg;
@@ -98,6 +102,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _sfxHandleImg;
     [SerializeField] private Image _controlChangeBtnImg;
     [SerializeField] private Button _controlChangeBtn;
+    [SerializeField] private Text _settingCurControlTxt;
 
     [Header("6. Mission Popup UI (Mission & Gold use Text)")]
     [SerializeField] private Image _missionPopupBG;
@@ -132,6 +137,20 @@ public class LobbySceneUI : MonoBehaviour
     private SaveLoadData _saveLoadData;
     private Text _skinPreviewNameTxt;
     private Text _skinPreviewDescTxt;
+
+    private static readonly string[] ControlModeNames =
+    {
+        "화면 3분할",
+        "버튼 조작",
+        "스와이프"
+    };
+
+    private static readonly string[] ControlGuideDescs =
+    {
+        "화면 좌/우를 터치하여 방향을 전환하고,\n중앙을 터치해 점프하세요!",
+        "하단 좌/우 버튼으로 방향을 전환하고,\n가운데 점프 버튼으로 점프하세요!",
+        "좌우로 스와이프하여 방향을 전환하고,\n화면을 탭해 점프하세요!"
+    };
 
     private static readonly string[] SkinDisplayNames =
     {
@@ -176,6 +195,8 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         LoadGameData();
+        _ePendingControlType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : EControlType.TouchThreeSplit;
+        RefreshControlSelectVisuals(_ePendingControlType);
         UpdateModeButtonVisuals();
         RefreshStageSelection(0);
         ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
@@ -338,9 +359,9 @@ public class LobbySceneUI : MonoBehaviour
             _confirmBtn.onClick.AddListener(OnClickConfirmControl);
         }
 
-        if (_lobbySettingBtn != null) _lobbySettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
-        if (_skinSettingBtn != null) _skinSettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
-        if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Setting));
+        if (_lobbySettingBtn != null) _lobbySettingBtn.onClick.AddListener(OpenSettingPopup);
+        if (_skinSettingBtn != null) _skinSettingBtn.onClick.AddListener(OpenSettingPopup);
+        if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(OpenSettingPopup);
         if (_settingCloseBtn != null) _settingCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Setting));
 
         if (_skinBtn != null) _skinBtn.onClick.AddListener(() =>
@@ -378,6 +399,11 @@ public class LobbySceneUI : MonoBehaviour
             _controlChangeBtn.onClick.AddListener(() =>
             {
                 _popupManager.HidePopup(EPopupType.Setting);
+                if (UIManager.Instance != null)
+                {
+                    _ePendingControlType = UIManager.Instance.ECurControlType;
+                }
+                RefreshControlSelectVisuals(_ePendingControlType);
                 _windowManager.ShowWindow(EWindowType.ControlSelect);
             });
         }
@@ -468,11 +494,59 @@ public class LobbySceneUI : MonoBehaviour
     private void OnClickControlOption(EControlType controlType)
     {
         _ePendingControlType = controlType;
+        RefreshControlSelectVisuals(controlType);
+    }
+
+    private void RefreshControlSelectVisuals(EControlType controlType)
+    {
         int idx = (int)controlType;
-        if (_arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
+
+        if (_arrControlBtn != null)
         {
-            _controlPreviewImg.sprite = _arrControlPreviewSprite[idx];
+            for (int i = 0; i < _arrControlBtn.Length; i++)
+            {
+                if (_arrControlBtn[i] == null) continue;
+                Image pillImg = _arrControlBtn[i].targetGraphic as Image;
+                if (pillImg == null || pillImg.gameObject == _arrControlBtn[i].gameObject) continue;
+
+                bool isSelected = (i == idx);
+                Sprite targetSprite = isSelected ? _controlTabSelectedSprite : _controlTabNormalSprite;
+                if (targetSprite != null)
+                {
+                    pillImg.sprite = targetSprite;
+                }
+                pillImg.color = isSelected ? Color.white : new Color(0.92f, 0.90f, 0.98f, 0.96f);
+                pillImg.transform.localScale = isSelected ? new Vector3(1.03f, 1.03f, 1f) : new Vector3(0.96f, 0.96f, 1f);
+            }
         }
+
+        Image previewTarget = _controlPreviewDiagramImg != null ? _controlPreviewDiagramImg : _controlPreviewImg;
+        if (previewTarget != null && _arrControlPreviewSprite != null && idx >= 0 && idx < _arrControlPreviewSprite.Length && _arrControlPreviewSprite[idx] != null)
+        {
+            previewTarget.sprite = _arrControlPreviewSprite[idx];
+        }
+
+        if (_controlDescTxt != null && idx >= 0 && idx < ControlGuideDescs.Length)
+        {
+            _controlDescTxt.text = ControlGuideDescs[idx];
+        }
+    }
+
+    private void OpenSettingPopup()
+    {
+        if (UIManager.Instance != null)
+        {
+            _ePendingControlType = UIManager.Instance.ECurControlType;
+        }
+        RefreshSettingControlText(_ePendingControlType);
+        _popupManager.ShowPopup(EPopupType.Setting);
+    }
+
+    private void RefreshSettingControlText(EControlType controlType)
+    {
+        if (_settingCurControlTxt == null) return;
+        int idx = Mathf.Clamp((int)controlType, 0, ControlModeNames.Length - 1);
+        _settingCurControlTxt.text = $"현재: {ControlModeNames[idx]}";
     }
 
     private void OnClickConfirmControl()
@@ -482,6 +556,7 @@ public class LobbySceneUI : MonoBehaviour
             UIManager.Instance.SaveControlType(_ePendingControlType);
         }
 
+        RefreshSettingControlText(_ePendingControlType);
         _windowManager.ShowWindow(EWindowType.Lobby);
         ShowNotice("조작 방식이 설정되었습니다!");
     }
