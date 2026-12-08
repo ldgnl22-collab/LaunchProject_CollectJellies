@@ -15,15 +15,18 @@ public class MissionManager : MonoBehaviour
     private List<MissionData> _listDailyMissionData = new List<MissionData>();
     
     public Action OnMissionUpdate;
-    
-    private void Awake() => SetSingleton();
-    
+
+    private void Awake()
+    {
+        SetSingleton();
+    }
+
     private void Start()
     {
         Init();
-        SetDailyMissionData();
+        //SetDailyMissionData();
     }
-    
+
     // 미션 텍스트 가져가기
     public string GetMissionDetail(int id)
     {
@@ -115,11 +118,6 @@ public class MissionManager : MonoBehaviour
     // 00시 체크 후 미션 초기화
     private void SetDailyMissionData()
     {
-        if (!GameManager.Instance.IsResetTriggered)
-        {
-            return;
-        }
-        
         ResetMissionProgress();
     }
     
@@ -138,12 +136,18 @@ public class MissionManager : MonoBehaviour
     }
 
     // 모든 미션 진행도 불러오기
-    private void LoadMissionProgress(int id, bool isClear, int progress)
+    public void LoadMissionProgress(List<MissionSaveData> missionSaveData)
     {
-        for (int i = 0; i < _listMissionProgress.Count; i++)
+        for(int i = 0; i < missionSaveData.Count; i++)
         {
-            _listMissionProgress[id].LoadProgress(isClear, progress);
+            _listDailyMissionData.Add(_listMissionData[missionSaveData[i].MissionDataIndex - 1]);
+            _listMissionProgress[missionSaveData[i].MissionDataIndex - 1].LoadProgress(missionSaveData[i].IsClear, missionSaveData[i].CurProgress);
         }
+
+        //for (int i = 0; i < _listMissionProgress.Count; i++)
+        //{
+        //    _listMissionProgress[id].LoadProgress(isClear, progress);
+        //}
     }
     
     // 랜덤 미션 저장 (일일 미션 초기화 때 1회)
