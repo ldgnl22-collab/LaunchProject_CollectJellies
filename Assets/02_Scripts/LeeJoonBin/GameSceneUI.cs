@@ -105,7 +105,6 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private Sprite _settingCtrlNormalSprite;
 
     [Header("Player Control Settings")]
-    [SerializeField] private float _rotationSpeed = 1000f;
     [SerializeField] private float _goalReachDistance = 1.2f;
 
     [Header("Star Fill Settings")]
@@ -118,7 +117,6 @@ public class GameSceneUI : MonoBehaviour
     private JellyCollector _jellyCollector;
     private SlimeMotion _slimeMotion;
 
-    private Quaternion _targetRotation;
     private EControlType _eCurControlType = EControlType.BottomButton;
     private int _curScore = 0;
     private int _curJellyCount = 0;
@@ -188,16 +186,6 @@ public class GameSceneUI : MonoBehaviour
                 return;
             }
         }
-
-        // 조작법 1, 2 사용 시 UI 버튼 기반 회전 보간 처리
-        if (!_isGameEnded && _playerTransform != null && _eCurControlType != EControlType.Swipe)
-        {
-            _playerTransform.rotation = Quaternion.RotateTowards(
-                _playerTransform.rotation,
-                _targetRotation,
-                _rotationSpeed * Time.deltaTime
-            );
-        }
     }
 
     private void OnDestroy()
@@ -224,8 +212,6 @@ public class GameSceneUI : MonoBehaviour
         _jumpActionSample = rotate.GetComponent<JumpActionSample>();
         _jellyCollector = rotate.GetComponent<JellyCollector>();
         _slimeMotion = rotate.GetComponent<SlimeMotion>();
-
-        _targetRotation = _playerTransform.rotation;
 
         if (_jellyCollector != null)
         {
@@ -276,15 +262,11 @@ public class GameSceneUI : MonoBehaviour
         if (_controlType2GroupObj != null) _controlType2GroupObj.SetActive(controlType == EControlType.BottomButton);
         if (_controlType3GroupObj != null) _controlType3GroupObj.SetActive(controlType == EControlType.Swipe);
 
-        // 조작법 1, 2에서는 플레이어 본체의 스와이프 InputAction을 끄고 UI 터치로 회전 및 점프 수행
+        // 회전 보간은 RotateAction 한 곳에서 항상 처리하고, 스와이프 입력만 조작법에 따라 토글
         if (_rotateAction != null)
         {
-            _rotateAction.enabled = (controlType == EControlType.Swipe);
-        }
-
-        if (_playerTransform != null)
-        {
-            _targetRotation = _playerTransform.rotation;
+            _rotateAction.enabled = true;
+            _rotateAction.SetSwipeInputEnabled(controlType == EControlType.Swipe);
         }
 
         RefreshSettingControlVisuals(controlType);
@@ -435,10 +417,10 @@ public class GameSceneUI : MonoBehaviour
         }
     }
 
-    /// <summary> 좌회전 (왼쪽으로 90도 회전) </summary>
+    /// <summary> 좌회전 (RotateAction 단일 관리자로 위임) </summary>
     public void RotateLeft()
     {
-        if (_isGameEnded || _playerTransform == null)
+        if (_isGameEnded || _rotateAction == null)
         {
             return;
         }
@@ -450,18 +432,13 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
-        _targetRotation *= Quaternion.Euler(0f, -90f, 0f);
-
-        if (_rotateAction != null)
-        {
-            _rotateAction.SetTargetRotation(_targetRotation);
-        }
+        _rotateAction.RotateLeft();
     }
 
-    /// <summary> 우회전 (오른쪽으로 90도 회전) </summary>
+    /// <summary> 우회전 (RotateAction 단일 관리자로 위임) </summary>
     public void RotateRight()
     {
-        if (_isGameEnded || _playerTransform == null)
+        if (_isGameEnded || _rotateAction == null)
         {
             return;
         }
@@ -473,12 +450,7 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
-        _targetRotation *= Quaternion.Euler(0f, 90f, 0f);
-
-        if (_rotateAction != null)
-        {
-            _rotateAction.SetTargetRotation(_targetRotation);
-        }
+        _rotateAction.RotateRight();
     }
 
     /// <summary> 점프 실행 </summary>
