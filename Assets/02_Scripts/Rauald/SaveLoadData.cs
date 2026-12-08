@@ -61,11 +61,26 @@ public class SaveLoadData
     // 골드
     public int Gold;
     // 스테이지
-    public List<StageSaveData> ListStageSaveData = new();
+    public List<StageSaveData> ListStageSaveData = new()
+    {
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData()
+    };
     // 스킨
-    public List<SkinSaveData> ListSkinSaveData = new();
+    public List<SkinSaveData> ListSkinSaveData = new()
+    {
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData()
+    };
     // 미션
-    public List<MissionSaveData> ListMissionSaveData = new();
+    public List<MissionSaveData> ListMissionSaveData = new()
+    {
+        new MissionSaveData(),
+        new MissionSaveData(),
+        new MissionSaveData()
+    };
 
     // 강제 종료시 저장 파일
     public bool IsForceSave;

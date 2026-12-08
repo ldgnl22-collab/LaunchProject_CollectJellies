@@ -133,7 +133,6 @@ public class LobbySceneUI : MonoBehaviour
     private EGameModeType _eCurGameModeType = EGameModeType.Normal;
     private EDifficultyType _eCurDifficultyType = EDifficultyType.Easy;
     private int _selectedStageIndex = 0;
-    private SaveLoadManager _saveLoadManager;
     private SaveLoadData _saveLoadData;
     private Text _skinPreviewNameTxt;
     private Text _skinPreviewDescTxt;
@@ -218,8 +217,10 @@ public class LobbySceneUI : MonoBehaviour
     /// <summary> 세이브 데이터 및 로컬 UI 설정 로드 </summary>
     public void LoadGameData()
     {
-        _saveLoadManager = new SaveLoadManager();
-        _saveLoadData = _saveLoadManager.LoadData();
+        _saveLoadData = GameManager.Instance.SaveLoadManager.LoadData();
+
+        // 게임 시작 시 일일 미션 초기화 체크
+        GameManager.Instance.CheckDailyReset();
 
         if (_saveLoadData != null)
         {

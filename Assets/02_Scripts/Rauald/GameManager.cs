@@ -20,6 +20,7 @@ public class GameManager : Singleton<GameManager>
     private SceneType _curSceneType;
 
     private SaveLoadManager _saveLoadManager;
+    public SaveLoadManager SaveLoadManager => _saveLoadManager;
 
     private const string LastCheckTimeKey = "LastMissionCheckTime";
 
@@ -37,7 +38,6 @@ public class GameManager : Singleton<GameManager>
         if (Instance == this)
         {
             _saveLoadManager = new SaveLoadManager();
-            _saveLoadManager.LoadData();
         }
     }
 
@@ -57,8 +57,6 @@ public class GameManager : Singleton<GameManager>
 
         // 현재 UTC 시간 체크
         _deliyResetCoroutine = ResetTime();
-        // 게임 시작 시 일일 미션 초기화 체크
-        CheckDailyReset();
     }
 
     /// <summary> 씬 이름 </summary>
@@ -197,11 +195,14 @@ public class GameManager : Singleton<GameManager>
                 {
                     // 날짜 변경 확인 리셋
                     DailyReset(curUtcTime);
+                    MissionManager.Instance.ResetMissionProgress();
                 }
                 else
                 {
                     // 날짜 변경 안됬으면 유지
                     IsResetTriggered = false;
+
+                    MissionManager.Instance.LoadMissionProgress(_saveLoadManager.CurData.ListMissionSaveData);
                 }
             }
         }
@@ -209,6 +210,7 @@ public class GameManager : Singleton<GameManager>
         {
             // 첫 접속인 경우 초기화 및 저장
             DailyReset(curUtcTime);
+            MissionManager.Instance.ResetMissionProgress();
         }
 
         StartCoroutine(_deliyResetCoroutine);
@@ -241,6 +243,7 @@ public class GameManager : Singleton<GameManager>
     {
         DateTime curUtcTime = DateTime.UtcNow;
         _nextUtcTime = curUtcTime.Date.AddDays(1);
+        DailyReset(curUtcTime);
     }
 
     private IEnumerator ResetTime()

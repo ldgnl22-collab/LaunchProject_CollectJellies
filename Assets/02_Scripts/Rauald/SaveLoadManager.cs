@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -135,6 +136,22 @@ public class SaveLoadManager
         {
             string json = File.ReadAllText(filePath);
             curData = JsonUtility.FromJson<SaveLoadData>(json);
+            /*
+            Debug.Log(curData.Gold);
+            Debug.Log(curData.ListStageSaveData.Count);
+            Debug.Log(curData.ListSkinSaveData.Count);
+            Debug.Log(curData.ListMissionSaveData.Count);
+            Debug.Log(curData.IsForceSave);
+            Debug.Log(curData.MapIndex);
+            Debug.Log(curData.PosX);
+            Debug.Log(curData.PosY);
+            Debug.Log(curData.PosZ);
+            Debug.Log(curData.RotX);
+            Debug.Log(curData.RotY);
+            Debug.Log(curData.RotZ);
+            Debug.Log(curData.jellieCnt);
+            Debug.Log(curData.score);
+            */
         }
         else
         {
@@ -142,9 +159,32 @@ public class SaveLoadManager
             curData = new SaveLoadData
             {
                 Gold = 0,
-                // 스테이지 데이터 받기. 스테이지 개수만큼 만들기
-                // 스킨 데이터 받기. 스킨 개수만큼 만들기
-                // 미션 데이터 받기. 미션 개수는 3개. 랜덤 지정이지만 여기서 만들지 않는다.
+                // 미션
+                // 스테이지 리스트 생성
+                ListStageSaveData = new()
+                {
+                    new StageSaveData(),
+                    new StageSaveData(),
+                    new StageSaveData()
+                },
+                // 스킨
+                // 스킨 리스트 생성
+                ListSkinSaveData = new()
+                {
+                    new SkinSaveData(),
+                    new SkinSaveData(),
+                    new SkinSaveData()
+                },
+                // 미션
+                // 미션 리스트 생성
+                ListMissionSaveData = new()
+                {
+                    new MissionSaveData(),
+                    new MissionSaveData(),
+                    new MissionSaveData()
+                },
+
+                
 
                 IsForceSave = false,
 
@@ -162,6 +202,22 @@ public class SaveLoadManager
 
                 score = 0,
             };
+            /*
+            Debug.Log(curData.Gold);
+            Debug.Log(curData.ListStageSaveData.Count);
+            Debug.Log(curData.ListSkinSaveData.Count);
+            Debug.Log(curData.ListMissionSaveData.Count);
+            Debug.Log(curData.IsForceSave);
+            Debug.Log(curData.MapIndex);
+            Debug.Log(curData.PosX);
+            Debug.Log(curData.PosY);
+            Debug.Log(curData.PosZ);
+            Debug.Log(curData.RotX);
+            Debug.Log(curData.RotY);
+            Debug.Log(curData.RotZ);
+            Debug.Log(curData.jellieCnt);
+            Debug.Log(curData.score);
+            */
         }
 
         return curData;
