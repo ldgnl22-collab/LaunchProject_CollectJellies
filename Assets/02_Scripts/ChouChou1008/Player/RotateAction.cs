@@ -20,6 +20,7 @@ public class RotateAction : MonoBehaviour
     private Quaternion _targetRotation;
     private JellyTrail _trail;
     private JumpActionSample _jump;
+    private bool _isSwipeInputEnabled = true;
 
     public Quaternion TargetRotation => _targetRotation;
     
@@ -28,19 +29,40 @@ public class RotateAction : MonoBehaviour
 
     private void Update()
     {
-        CheckSlide();
+        if (_isSwipeInputEnabled)
+        {
+            CheckSlide();
+        }
         OnRotate();
     }
     
     private void OnEnable()
     {
-        _rotateAction.Enable();
+        if (_isSwipeInputEnabled)
+        {
+            _rotateAction.Enable();
+        }
     }
 
     private void OnDisable()
     {
         _pressPointer = null;
         _rotateAction.Disable();
+    }
+
+    /// <summary> 스와이프 입력 활성 여부 설정 (회전 보간 OnRotate는 모든 조작 모드에서 계속 동작) </summary>
+    public void SetSwipeInputEnabled(bool isEnabled)
+    {
+        _isSwipeInputEnabled = isEnabled;
+        if (isEnabled && isActiveAndEnabled)
+        {
+            _rotateAction.Enable();
+        }
+        else
+        {
+            _pressPointer = null;
+            _rotateAction.Disable();
+        }
     }
 
     private void CheckSlide()
@@ -78,11 +100,11 @@ public class RotateAction : MonoBehaviour
             
             if (_distance.x > _swipDistance)
             {
-                RightRotate();
+                RotateRight();
             }
             else if (_distance.x < -_swipDistance)
             {
-                LeftRotate();
+                RotateLeft();
             }
             else
             {
@@ -118,15 +140,26 @@ public class RotateAction : MonoBehaviour
         );
     }
 
-    private void LeftRotate()
+    /// <summary> 왼쪽으로 90도 회전 (모든 조작 모드 공통) </summary>
+    public void RotateLeft()
     {
-        _targetRotation *= Quaternion.Euler(0f, -90f, 0f);
-    }
-    
-    private void RightRotate()
-    {
+        if (Time.timeScale <= 0f)
+        {
+            return;
+        }
         _targetRotation *= Quaternion.Euler(0f, 90f, 0f);
     }
+    
+    /// <summary> 오른쪽으로 90도 회전 (모든 조작 모드 공통) </summary>
+    public void RotateRight()
+    {
+        if (Time.timeScale <= 0f)
+        {
+            return;
+        }
+        _targetRotation *= Quaternion.Euler(0f, -90f, 0f);
+    }
+
     public void SetTargetRotation(Quaternion rotation)
     {
         _targetRotation = rotation;
