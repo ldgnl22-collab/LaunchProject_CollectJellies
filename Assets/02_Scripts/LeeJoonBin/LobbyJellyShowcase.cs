@@ -35,6 +35,7 @@ public class LobbyJellyShowcase : MonoBehaviour
     [SerializeField] private float _swaySpeed = 1.25f;
     [SerializeField] private float _bobAmplitude = 0.035f;
     [SerializeField] private float _bobSpeed = 2.0f;
+    [SerializeField] private bool _allowLobbyJump = false;
 
     [Header("Brightness & Pastel Tone Match")]
     [SerializeField, Range(0f, 1.2f)] private float _showcaseSelfGlowAdd = 0.06f;
@@ -189,9 +190,14 @@ public class LobbyJellyShowcase : MonoBehaviour
         }
     }
 
-    /// <summary> 로비 중앙 젤리 터치 또는 스킨 장착 시 귀여운 점프 리액션 재생 </summary>
+    /// <summary> 스킨 창 프리뷰 터치 또는 스킨 장착 시 귀여운 점프 리액션 재생 (로비 화면에서는 점프 금지) </summary>
     public void PlayJumpReaction()
     {
+        if (!_isSkinView && !_allowLobbyJump)
+        {
+            return;
+        }
+
         if (_currentMotion != null)
         {
             _currentMotion.Jump();
@@ -416,6 +422,15 @@ public class LobbyJellyShowcase : MonoBehaviour
         {
             _lobbyJellyRawImg.texture = _renderTexture;
             _lobbyJellyRawImg.color = Color.white;
+            if (!_allowLobbyJump)
+            {
+                _lobbyJellyRawImg.raycastTarget = false;
+                Button lobbyBtn = _lobbyJellyRawImg.GetComponent<Button>();
+                if (lobbyBtn != null)
+                {
+                    lobbyBtn.enabled = false;
+                }
+            }
         }
 
         if (_skinPreviewRawImg != null)
