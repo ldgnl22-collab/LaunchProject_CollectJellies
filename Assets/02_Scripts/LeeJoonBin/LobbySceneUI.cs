@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -110,6 +111,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _missionCloseBtnImg;
     [SerializeField] private Button _missionCloseBtn;
     [SerializeField] private Image[] _arrMissionSlotBG;
+    [SerializeField] private Image[] _arrMissionProgressFillImg;
     [SerializeField] private Text[] _arrMissionDetailTxt;
     [SerializeField] private Text[] _arrMissionProgressTxt;
     [SerializeField] private Text[] _arrMissionRewardGoldTxt;
@@ -240,17 +242,100 @@ public class LobbySceneUI : MonoBehaviour
         }
     }
 
-    /// <summary> 미션 팝업 실데이터 갱신 </summary>
+    private void CacheMissionProgressFills()
+    {
+        int slotCount = _arrMissionSlotBG != null ? _arrMissionSlotBG.Length : 0;
+        if (slotCount == 0)
+        {
+            return;
+        }
+
+        if (_arrMissionProgressFillImg == null || _arrMissionProgressFillImg.Length != slotCount)
+        {
+            Image[] resized = new Image[slotCount];
+            if (_arrMissionProgressFillImg != null)
+            {
+                int copyLen = Mathf.Min(_arrMissionProgressFillImg.Length, slotCount);
+                for (int i = 0; i < copyLen; i++) resized[i] = _arrMissionProgressFillImg[i];
+            }
+            _arrMissionProgressFillImg = resized;
+        }
+
+        for (int i = 0; i < slotCount; i++)
+        {
+            if (_arrMissionProgressFillImg[i] != null || _arrMissionSlotBG[i] == null)
+            {
+                continue;
+            }
+
+            Transform fillTr = _arrMissionSlotBG[i].transform.Find("CJ_ProgressBar/Fill");
+            if (fillTr != null)
+            {
+                _arrMissionProgressFillImg[i] = fillTr.GetComponent<Image>();
+            }
+        }
+    }
+
+    /// <summary> 미션 팝업 실데이터 및 진행 게이지(FillAmount) 갱신 </summary>
     public void RefreshMissionUI()
     {
+        CacheMissionProgressFills();
+
+        // 기본 Fill 초기화 (프리팹 기본값 0.4 고착 방지)
+        if (_arrMissionProgressFillImg != null)
+        {
+            for (int i = 0; i < _arrMissionProgressFillImg.Length; i++)
+            {
+                if (_arrMissionProgressFillImg[i] == null) continue;
+                _arrMissionProgressFillImg[i].type = Image.Type.Filled;
+                _arrMissionProgressFillImg[i].fillMethod = Image.FillMethod.Horizontal;
+                _arrMissionProgressFillImg[i].fillOrigin = (int)Image.OriginHorizontal.Left;
+                _arrMissionProgressFillImg[i].fillAmount = 0f;
+            }
+        }
+
         if (MissionManager.Instance == null)
         {
             return;
         }
 
-        int index = 0;
+        Dictionary<int, MissionProgress> progressById = new Dictionary<int, MissionProgress>();
+        foreach (MissionProgress progress in MissionManager.Instance.GetMissionProgress())
+        {
+            if (progress != null)
+            {
+                progressById[progress.MissionId] = progress;
+            }
+        }
+
+        List<MissionData> activeMissions = new List<MissionData>();
         foreach (MissionData data in MissionManager.Instance.GetDailyMissionList())
         {
+            if (data != null) activeMissions.Add(data);
+        }
+
+        // 일일 미션 리스트가 아직 비어 있을 경우 전체 미션 목록의 앞 항목으로 안전 폴백
+        if (activeMissions.Count == 0)
+        {
+            foreach (MissionData data in MissionManager.Instance.GetMissionDataList())
+            {
+                if (data != null) activeMissions.Add(data);
+            }
+        }
+
+        int slotLimit = _arrMissionDetailTxt != null ? _arrMissionDetailTxt.Length : activeMissions.Count;
+        int count = Mathf.Min(activeMissions.Count, slotLimit);
+
+        for (int index = 0; index < count; index++)
+        {
+            MissionData data = activeMissions[index];
+            progressById.TryGetValue(data.Id, out MissionProgress progress);
+
+            bool isClear = progress != null && progress.IsClear;
+            int curProgress = progress != null ? progress.CurProgress : 0;
+            int targetValue = Mathf.Max(1, data.TargetValue);
+            float fillRatio = isClear ? 1f : Mathf.Clamp01((float)curProgress / targetValue);
+
             if (_arrMissionDetailTxt != null && index < _arrMissionDetailTxt.Length && _arrMissionDetailTxt[index] != null)
             {
                 _arrMissionDetailTxt[index].text = MissionManager.Instance.GetMissionDetail(data.Id);
@@ -260,17 +345,16 @@ public class LobbySceneUI : MonoBehaviour
             {
                 _arrMissionRewardGoldTxt[index].text = data.Reward.ToString("N0") + " G";
             }
-            index++;
-        }
 
-        int progressIdx = 0;
-        foreach (MissionProgress progress in MissionManager.Instance.GetMissionProgress())
-        {
-            if (_arrMissionProgressTxt != null && progressIdx < _arrMissionProgressTxt.Length && _arrMissionProgressTxt[progressIdx] != null)
+            if (_arrMissionProgressTxt != null && index < _arrMissionProgressTxt.Length && _arrMissionProgressTxt[index] != null)
             {
-                _arrMissionProgressTxt[progressIdx].text = progress.IsClear ? "완료!" : $"{progress.CurProgress}";
+                _arrMissionProgressTxt[index].text = isClear ? "완료!" : $"{Mathf.Min(curProgress, targetValue)}/{targetValue}";
             }
-            progressIdx++;
+
+            if (_arrMissionProgressFillImg != null && index < _arrMissionProgressFillImg.Length && _arrMissionProgressFillImg[index] != null)
+            {
+                _arrMissionProgressFillImg[index].fillAmount = fillRatio;
+            }
         }
     }
 
@@ -372,7 +456,11 @@ public class LobbySceneUI : MonoBehaviour
             ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
         });
         if (_stageBtn != null) _stageBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Stage));
-        if (_missionBtn != null) _missionBtn.onClick.AddListener(() => _popupManager.ShowPopup(EPopupType.Mission));
+        if (_missionBtn != null) _missionBtn.onClick.AddListener(() =>
+        {
+            RefreshMissionUI();
+            _popupManager.ShowPopup(EPopupType.Mission);
+        });
         if (_missionCloseBtn != null) _missionCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Mission));
 
         if (_skinBackBtn != null) _skinBackBtn.onClick.AddListener(() =>
