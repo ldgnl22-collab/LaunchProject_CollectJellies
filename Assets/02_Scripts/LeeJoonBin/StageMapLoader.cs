@@ -16,6 +16,9 @@ public class StageMapLoader : MonoBehaviour
     [Header("Player Prefab")]
     [SerializeField] private GameObject _playerPrefab;
 
+    [Header("Challenge Mode")]
+    [SerializeField] private ChallengeMapGenerator _challengeMapGenerator;
+
     [Header("Spawn Settings")]
     [SerializeField] private Vector3 _defaultPlayerSpawnPos = new Vector3(0f, 1f, 0f);
 
@@ -32,12 +35,27 @@ public class StageMapLoader : MonoBehaviour
         LoadStageAndSpawn();
     }
 
-    /// <summary> 선택된 스테이지에 맞는 맵과 플레이어 생성 </summary>
+    /// <summary> 선택된 스테이지(또는 챌린지 모드)에 맞는 맵과 플레이어 생성 </summary>
     public void LoadStageAndSpawn()
     {
-        int stageIndex = UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0;
-        SpawnMap(stageIndex);
-        SpawnPlayer();
+        bool isChallengeMode = UIManager.Instance != null
+            && UIManager.Instance.ECurGameModeType == EGameModeType.Infinite;
+
+        if (isChallengeMode)
+        {
+            LoadChallengeModeAndSpawn();
+        }
+        else
+        {
+            if (_challengeMapGenerator != null)
+            {
+                _challengeMapGenerator.gameObject.SetActive(false);
+            }
+
+            int stageIndex = UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0;
+            SpawnMap(stageIndex);
+            SpawnPlayer();
+        }
 
         // GameSceneUI에 플레이어 바인딩 요청
         GameSceneUI gameUI = Object.FindFirstObjectByType<GameSceneUI>();
@@ -45,6 +63,23 @@ public class StageMapLoader : MonoBehaviour
         {
             gameUI.TryBindPlayer();
         }
+    }
+
+    private void LoadChallengeModeAndSpawn()
+    {
+        if (_challengeMapGenerator == null)
+        {
+            _challengeMapGenerator = Object.FindFirstObjectByType<ChallengeMapGenerator>(FindObjectsInactive.Include);
+        }
+
+        if (_challengeMapGenerator == null)
+        {
+            Debug.LogWarning("[StageMapLoader] 씬에 ChallengeMapGenerator가 없습니다.");
+            return;
+        }
+
+        _challengeMapGenerator.gameObject.SetActive(true);
+        SpawnPlayerAt(new Vector3(0f, 1f, 0.5f), Quaternion.identity);
     }
 
     private void SpawnMap(int stageIndex)
@@ -117,6 +152,26 @@ public class StageMapLoader : MonoBehaviour
                 spawnPos = startPointTr.position + startPointTr.up * 0.5f;
                 spawnRot = startPointTr.rotation;
             }
+        }
+
+        SpawnPlayerAt(spawnPos, spawnRot);
+    }
+
+    private void SpawnPlayerAt(Vector3 spawnPos, Quaternion spawnRot)
+    {
+        RotateAction existingPlayer = Object.FindFirstObjectByType<RotateAction>();
+        if (existingPlayer != null)
+        {
+            _spawnedPlayerObj = existingPlayer.gameObject;
+            _spawnedPlayerObj.transform.SetPositionAndRotation(spawnPos, spawnRot);
+            FixPlayerGroundCheckDistance(_spawnedPlayerObj);
+            return;
+        }
+
+        if (_playerPrefab == null)
+        {
+            Debug.LogWarning("[StageMapLoader] Player 프리팹이 등록되지 않았습니다.");
+            return;
         }
 
         _spawnedPlayerObj = Instantiate(_playerPrefab, spawnPos, spawnRot);

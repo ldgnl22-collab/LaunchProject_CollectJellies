@@ -121,6 +121,10 @@ public class GameSceneUI : MonoBehaviour
     private int _curScore = 0;
     private int _curJellyCount = 0;
     private bool _isGameEnded = false;
+    private bool _isChallengeMode = false;
+    private Vector3 _lastPlayerPos;
+    private bool _hasLastPlayerPos = false;
+    private float _traveledDistance = 0f;
 
     public int CurScore => _curScore;
     public int CurJellyCount => _curJellyCount;
@@ -150,6 +154,8 @@ public class GameSceneUI : MonoBehaviour
             _windowManager.ShowWindow(EWindowType.InGame);
         }
 
+        _isChallengeMode = UIManager.Instance != null
+            && UIManager.Instance.ECurGameModeType == EGameModeType.Infinite;
         _eCurControlType = UIManager.Instance != null ? UIManager.Instance.ECurControlType : EControlType.BottomButton;
         ApplyControlTypeUI(_eCurControlType);
         RefreshHUDTexts();
@@ -168,6 +174,29 @@ public class GameSceneUI : MonoBehaviour
         if (!_isGameEnded && _slimeMotion != null && _slimeMotion.IsDead)
         {
             TriggerFailResult();
+            return;
+        }
+
+        // 챌린지 모드: 수평 이동 거리(m) 누적
+        if (!_isGameEnded && _isChallengeMode && _playerTransform != null)
+        {
+            Vector3 curPos = _playerTransform.position;
+            if (_hasLastPlayerPos)
+            {
+                float dx = curPos.x - _lastPlayerPos.x;
+                float dz = curPos.z - _lastPlayerPos.z;
+                _traveledDistance += Mathf.Sqrt(dx * dx + dz * dz);
+
+                int meters = Mathf.FloorToInt(_traveledDistance);
+                if (meters != _curScore)
+                {
+                    _curScore = meters;
+                    RefreshHUDTexts();
+                }
+            }
+
+            _lastPlayerPos = curPos;
+            _hasLastPlayerPos = true;
             return;
         }
 
@@ -208,6 +237,8 @@ public class GameSceneUI : MonoBehaviour
         }
 
         _playerTransform = rotate.transform;
+        _lastPlayerPos = _playerTransform.position;
+        _hasLastPlayerPos = true;
         _rotateAction = rotate;
         _jumpActionSample = rotate.GetComponent<JumpActionSample>();
         _jellyCollector = rotate.GetComponent<JellyCollector>();
@@ -473,7 +504,10 @@ public class GameSceneUI : MonoBehaviour
         }
 
         _curJellyCount++;
-        _curScore += 100;
+        if (!_isChallengeMode)
+        {
+            _curScore += 100;
+        }
         RefreshHUDTexts();
 
         /*
@@ -623,19 +657,26 @@ public class GameSceneUI : MonoBehaviour
     {
         if (_scoreValueTxt != null)
         {
-            _scoreValueTxt.text = _curScore.ToString("N0");
+            _scoreValueTxt.text = _isChallengeMode ? $"{_curScore:N0}m" : _curScore.ToString("N0");
         }
 
         if (_stageInfoTxt != null)
         {
-            int stageNum = (UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0) + 1;
-            _stageInfoTxt.text = $"STAGE {stageNum}";
+            if (_isChallengeMode)
+            {
+                _stageInfoTxt.text = "CHALLENGE";
+            }
+            else
+            {
+                int stageNum = (UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0) + 1;
+                _stageInfoTxt.text = $"STAGE {stageNum}";
+            }
         }
     }
 
     private void RefreshResultTexts()
     {
-        string scoreStr = _curScore.ToString("N0");
+        string scoreStr = _isChallengeMode ? $"{_curScore:N0}m" : _curScore.ToString("N0");
         string jellyStr = $"× {_curJellyCount}";
 
         if (_clearScoreTxt != null) _clearScoreTxt.text = scoreStr;

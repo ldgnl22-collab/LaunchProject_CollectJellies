@@ -537,7 +537,15 @@ public class LobbySceneUI : MonoBehaviour
 
         if (_noBtn != null)
         {
-            _noBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.StageConfirm));
+            _noBtn.onClick.AddListener(() =>
+            {
+                _popupManager.HidePopup(EPopupType.StageConfirm);
+                if (_eCurGameModeType == EGameModeType.Infinite)
+                {
+                    _eCurGameModeType = EGameModeType.Normal;
+                    UpdateModeButtonVisuals();
+                }
+            });
         }
 
         if (_noticeOkBtn != null)
@@ -819,15 +827,15 @@ public class LobbySceneUI : MonoBehaviour
         }
         */
 
-        if (modeType == EGameModeType.Infinite)
-        {
-            // 무한 모드는 아직 제작되지 않았으므로 알림 팝업 노출
-            ShowNotice("챌린지 모드는\n준비 중입니다!");
-            return;
-        }
-
         _eCurGameModeType = modeType;
         UpdateModeButtonVisuals();
+
+        if (modeType == EGameModeType.Infinite)
+        {
+            UpdateChallengeConfirmPopup();
+            _popupManager.ShowPopup(EPopupType.StageConfirm);
+            return;
+        }
 
         // 일반 모드 선택 시 스테이지 스크롤 활성화
         if (_stageScroll != null)
@@ -928,6 +936,21 @@ public class LobbySceneUI : MonoBehaviour
             }
 
             _confirmStageDescTxt.text = desc;
+        }
+    }
+
+    private void UpdateChallengeConfirmPopup()
+    {
+        CacheConfirmPopupTexts();
+
+        if (_confirmStageTitleTxt != null)
+        {
+            _confirmStageTitleTxt.text = "챌린지 모드";
+        }
+
+        if (_confirmStageDescTxt != null)
+        {
+            _confirmStageDescTxt.text = "끝없이 이어지는 무한 맵에\n도전해 보세요!";
         }
     }
 
