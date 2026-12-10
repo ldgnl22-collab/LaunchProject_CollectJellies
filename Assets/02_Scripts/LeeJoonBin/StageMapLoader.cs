@@ -1,12 +1,18 @@
 using GravityCollect;
 using UnityEngine;
+// using UnityEngine.UI;
 
 /// <summary> 선택된 스테이지에 맞춰 기획서 규격의 맵과 플레이어를 스폰하는 로더 </summary>
 public class StageMapLoader : MonoBehaviour
 {
     [Header("Stage Map Prefabs (1 ~ 16)")]
     [SerializeField] private GameObject[] _arrStageMapPrefab;
-
+    
+    /*
+    [Header("Map SkyBox(1 ~ 16)")]
+    [SerializeField] private Image[] _arrSkyBoxPrefab;
+    */
+    
     [Header("Player Prefab")]
     [SerializeField] private GameObject _playerPrefab;
 
