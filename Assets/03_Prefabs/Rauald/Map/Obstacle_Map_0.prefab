@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 4324485573717885505}
   - component: {fileID: 3852267786592804537}
   - component: {fileID: 7380274917782734313}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Map
   m_TagString: Untagged
   m_Icon: {fileID: 0}
