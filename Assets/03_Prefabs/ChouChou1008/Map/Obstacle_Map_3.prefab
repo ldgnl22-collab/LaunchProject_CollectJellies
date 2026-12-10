@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 6201196005324925572}
   - component: {fileID: 3771318082091319739}
   - component: {fileID: 6104994649363541712}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3521,7 +3521,7 @@ GameObject:
   - component: {fileID: 3809145090096150095}
   - component: {fileID: 4738294844199727084}
   - component: {fileID: 4031461553996222611}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Prism
   m_TagString: Untagged
   m_Icon: {fileID: 0}
