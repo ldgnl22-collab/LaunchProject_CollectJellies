@@ -2215,7 +2215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6afdca898cb295d4286e2276d751a2b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PoolManager
-  _object: {fileID: 0}
+  _object: {fileID: 1057545269}
 --- !u!4 &1995028051
 Transform:
   m_ObjectHideFlags: 0
