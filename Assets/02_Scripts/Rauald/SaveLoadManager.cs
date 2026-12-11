@@ -19,7 +19,7 @@ public class SaveLoadManager
         // 스테이지가 추가 됫을때의 예외 처리
         if (curData.ListStageSaveData.Count <= index)
         {
-            for(int i = curData.ListStageSaveData.Count; i < index; i++)
+            for(int i = curData.ListStageSaveData.Count; i < (index + 1); i++)
             {
                 curData.ListStageSaveData.Add(new StageSaveData());
             }
