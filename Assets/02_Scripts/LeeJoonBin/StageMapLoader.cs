@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary> 선택된 스테이지에 맞춰 기획서 규격의 맵과 플레이어를 스폰하는 로더 </summary>
 public class StageMapLoader : MonoBehaviour
 {
-    [Header("Stage Map Prefabs (1 ~ 16)")]
+    [Header("Stage Map Prefabs (1 ~ 24)")]
     [SerializeField] private GameObject[] _arrStageMapPrefab;
     
     /*
@@ -15,6 +15,9 @@ public class StageMapLoader : MonoBehaviour
     
     [Header("Player Prefab")]
     [SerializeField] private GameObject _playerPrefab;
+
+    [Header("Skin 3D Prefabs (Index 0 ~ 8)")]
+    [SerializeField] private GameObject[] _arrSkinPrefabs;
 
     [Header("Challenge Mode")]
     [SerializeField] private ChallengeMapGenerator _challengeMapGenerator;
@@ -29,6 +32,7 @@ public class StageMapLoader : MonoBehaviour
     public GameObject SpawnedMapObj => _spawnedMapObj;
     public GameObject SpawnedPlayerObj => _spawnedPlayerObj;
     public Transform EndPointTransform => _endPointTransform;
+    public int StageCount => _arrStageMapPrefab != null ? _arrStageMapPrefab.Length : 0;
 
     private void Start()
     {
@@ -129,6 +133,7 @@ public class StageMapLoader : MonoBehaviour
         {
             _spawnedPlayerObj = existingPlayer.gameObject;
             FixPlayerGroundCheckDistance(_spawnedPlayerObj);
+            ApplySelectedSkin(_spawnedPlayerObj);
             return;
         }
 
@@ -165,6 +170,7 @@ public class StageMapLoader : MonoBehaviour
             _spawnedPlayerObj = existingPlayer.gameObject;
             _spawnedPlayerObj.transform.SetPositionAndRotation(spawnPos, spawnRot);
             FixPlayerGroundCheckDistance(_spawnedPlayerObj);
+            ApplySelectedSkin(_spawnedPlayerObj);
             return;
         }
 
@@ -179,6 +185,70 @@ public class StageMapLoader : MonoBehaviour
 
         // 바닥 감지 거리 보정 (원인 해결)
         FixPlayerGroundCheckDistance(_spawnedPlayerObj);
+        ApplySelectedSkin(_spawnedPlayerObj);
+    }
+
+    /// <summary> 로비에서 장착한 스킨(색상·표정·머티리얼·오라)을 인게임 플레이어에 적용 </summary>
+    private void ApplySelectedSkin(GameObject playerObj)
+    {
+        if (playerObj == null || _arrSkinPrefabs == null || _arrSkinPrefabs.Length == 0)
+        {
+            return;
+        }
+
+        int skinIndex = UIManager.Instance != null
+            ? UIManager.Instance.SelectedSkinIndex
+            : PlayerPrefs.GetInt("SelectedSkinIndex", 0);
+
+        int clampedIdx = Mathf.Clamp(skinIndex, 0, _arrSkinPrefabs.Length - 1);
+        GameObject skinPrefab = _arrSkinPrefabs[clampedIdx];
+        if (skinPrefab == null)
+        {
+            return;
+        }
+
+        MeshRenderer skinRenderer = skinPrefab.GetComponentInChildren<MeshRenderer>(true);
+        MeshRenderer playerRenderer = playerObj.GetComponentInChildren<MeshRenderer>(true);
+        if (skinRenderer != null && playerRenderer != null)
+        {
+            playerRenderer.sharedMaterials = skinRenderer.sharedMaterials;
+        }
+
+        SlimeCharacter skinSlime = skinPrefab.GetComponentInChildren<SlimeCharacter>(true);
+        SlimeCharacter playerSlime = playerObj.GetComponentInChildren<SlimeCharacter>(true);
+        if (skinSlime != null && playerSlime != null)
+        {
+            playerSlime.SetColors(skinSlime.topColor, skinSlime.bottomColor);
+            playerSlime.SetFace(skinSlime.face);
+        }
+
+        Transform skinVisual = skinPrefab.transform.Find("Visual");
+        Transform playerVisual = playerObj.transform.Find("Visual");
+        if (skinVisual != null && playerVisual != null)
+        {
+            Transform existingAura = playerVisual.Find("AuraFX");
+            if (existingAura != null)
+            {
+                Destroy(existingAura.gameObject);
+            }
+
+            Transform skinAura = skinVisual.Find("AuraFX");
+            if (skinAura != null)
+            {
+                GameObject auraObj = Instantiate(skinAura.gameObject, playerVisual);
+                auraObj.name = "AuraFX";
+                auraObj.transform.localPosition = skinAura.localPosition;
+                auraObj.transform.localRotation = skinAura.localRotation;
+                auraObj.transform.localScale = skinAura.localScale;
+
+                SlimeMotion motion = playerObj.GetComponent<SlimeMotion>();
+                ParticleSystem ps = auraObj.GetComponent<ParticleSystem>();
+                if (motion != null && ps != null)
+                {
+                    motion.aura = ps;
+                }
+            }
+        }
     }
 
     /// <summary> 프리팹 기본값(0.2)으로 인해 바닥 감지가 실패하여 즉사하는 현상 방지 보정 </summary>

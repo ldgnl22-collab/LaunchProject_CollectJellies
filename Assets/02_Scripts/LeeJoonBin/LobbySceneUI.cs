@@ -930,9 +930,17 @@ public class LobbySceneUI : MonoBehaviour
             {
                 desc = "중력 반전 스테이지\n중력을 바꿔 길을 찾아가세요!";
             }
-            else
+            else if (stageIndex < 16)
             {
                 desc = "복합 스테이지\n점프와 중력 반전으로 도전하세요!";
+            }
+            else if (stageIndex < 20)
+            {
+                desc = "장애물 스테이지\n함정과 장애물을 피해 골인하세요!";
+            }
+            else
+            {
+                desc = "블랙아웃 스테이지\n어둠 속에서 길을 찾아 도전하세요!";
             }
 
             _confirmStageDescTxt.text = desc;

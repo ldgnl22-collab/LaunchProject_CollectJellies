@@ -247,7 +247,6 @@ public class GameSceneUI : MonoBehaviour
         if (_jellyCollector != null)
         {
             _jellyCollector.OnCollected += HandleJellyCollected;
-            _jellyCollector.OnReturn += HandlePlayerTrapReturn;
         }
 
         ApplyControlTypeUI(_eCurControlType);
@@ -280,7 +279,6 @@ public class GameSceneUI : MonoBehaviour
         if (_jellyCollector != null)
         {
             _jellyCollector.OnCollected -= HandleJellyCollected;
-            _jellyCollector.OnReturn -= HandlePlayerTrapReturn;
         }
     }
 
@@ -524,12 +522,6 @@ public class GameSceneUI : MonoBehaviour
         }
     }
 
-    /// <summary> 트랩 충돌 시 실패 처리 </summary>
-    private void HandlePlayerTrapReturn()
-    {
-        TriggerFailResult();
-    }
-
     /// <summary> 현재 획득 젤리 수를 별 3개 기준 0.5칸 단위로 환산 (0.0 ~ 3.0) </summary>
     public float CalculateHalfStepStars()
     {
@@ -619,6 +611,13 @@ public class GameSceneUI : MonoBehaviour
         }
 
         RefreshResultTexts();
+
+        int maxStageIndex = GetMaxStageIndex();
+        bool hasNextStage = stageIdx < maxStageIndex;
+        if (_clearNextBtn != null)
+        {
+            _clearNextBtn.gameObject.SetActive(hasNextStage);
+        }
 
         if (_popupManager != null)
         {
@@ -729,7 +728,15 @@ public class GameSceneUI : MonoBehaviour
         */
 
         Time.timeScale = 1f;
-        int nextStage = (UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0) + 1;
+        int maxStageIndex = GetMaxStageIndex();
+        int curStage = UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0;
+        if (curStage >= maxStageIndex)
+        {
+            GoToLobby();
+            return;
+        }
+
+        int nextStage = Mathf.Clamp(curStage + 1, 0, maxStageIndex);
         if (UIManager.Instance != null)
         {
             UIManager.Instance.SelectStageAndDifficulty(nextStage, UIManager.Instance.ECurDifficultyType);
@@ -744,6 +751,16 @@ public class GameSceneUI : MonoBehaviour
         {
             SceneManager.LoadScene(sceneName);
         }
+    }
+
+    private int GetMaxStageIndex()
+    {
+        StageMapLoader mapLoader = Object.FindFirstObjectByType<StageMapLoader>();
+        if (mapLoader != null && mapLoader.StageCount > 0)
+        {
+            return mapLoader.StageCount - 1;
+        }
+        return 15;
     }
 
     private void GoToLobby()
