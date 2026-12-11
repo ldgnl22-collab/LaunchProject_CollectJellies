@@ -2172,6 +2172,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PoolManager
   _object: {fileID: 1806627498173370272, guid: 3c4aa6834bc33514386385825367aeaf, type: 3}
+  _arrSkinPrefabs:
+  - {fileID: 1806627498173370272, guid: 3c4aa6834bc33514386385825367aeaf, type: 3}
+  - {fileID: -2944692744156380003, guid: 667883692f2abde41bc15c27e559b483, type: 3}
+  - {fileID: -8270588882652356758, guid: 9a4b7f5478d3c194e89b142bdb84bbae, type: 3}
+  - {fileID: 690372262044900672, guid: 48e963cc996f401498360411cd2e9aea, type: 3}
+  - {fileID: 1829450097387783948, guid: 75adaf25afabb694f9c7b51d527b8f69, type: 3}
+  - {fileID: -1237115757912037693, guid: 908d39b0d4546824cb7a595217c113a1, type: 3}
+  - {fileID: 8311951338433029465, guid: b11910dfd9852aa42b524cc1e3f84388, type: 3}
+  - {fileID: -7178389182788608111, guid: 11fb55c35b2eef54cb1aa79cb6378809, type: 3}
+  - {fileID: 7018713851540981010, guid: 04a64503b1e1dca42a0a88d986a18878, type: 3}
+  _poolSize: 20
 --- !u!4 &1995028051
 Transform:
   m_ObjectHideFlags: 0
