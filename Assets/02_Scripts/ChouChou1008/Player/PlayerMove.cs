@@ -12,14 +12,35 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private LayerMask _OtherExit;
     
     private bool isWallCling;
+    private float _baseMoveSpeed;
+    private float _baseGravity;
     private Rigidbody _playerRigidbody;
     private SlimeMotion _motion;
     private RotateAction _rotateAction;
     public bool IsWallCling => isWallCling;
+    public float MoveSpeed => _moveSpeed;
+
+    public void SetMoveSpeed(float speed)
+    {
+        _moveSpeed = speed;
+        if (_baseMoveSpeed > 0f)
+        {
+            float ratio = _moveSpeed / _baseMoveSpeed;
+            _gravity = _baseGravity * ratio * ratio;
+            Physics.gravity = -transform.up * _gravity;
+        }
+
+        if (_motion != null)
+        {
+            _motion.SetSpeed(_moveSpeed);
+        }
+    }
 
     private void Awake()
     {
         CacheComponent();
+        _baseMoveSpeed = _moveSpeed;
+        _baseGravity = _gravity;
         Physics.gravity = Vector3.down * _gravity; //중력 최기화
     } 
 

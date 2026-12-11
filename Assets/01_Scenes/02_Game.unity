@@ -2222,6 +2222,7 @@ MonoBehaviour:
   - {fileID: 4346440706037837866, guid: f2dfb5889c367ec4293263488c194315, type: 3}
   - {fileID: 4510566243946726767, guid: 5d497c6f980a383409f9ba1611154389, type: 3}
   _playerPrefab: {fileID: 3739417610299174057, guid: 6f2e43f6e42f2d349bcf5f7e2810f525, type: 3}
+  _challengeMapGenerator: {fileID: 1052191546}
   _defaultPlayerSpawnPos: {x: 0, y: 1, z: 0}
 --- !u!4 &284939537
 Transform:
@@ -5807,6 +5808,98 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 956493870}
   m_CullTransparentMesh: 1
+--- !u!1 &1052191545
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1052191547}
+  - component: {fileID: 1052191546}
+  m_Layer: 0
+  m_Name: ChallengeMapGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1052191546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052191545}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fbe94ea90d9e1047bc089b5dab33936, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChallengeMapGenerator
+  _player: {fileID: 0}
+  _startChunk: {fileID: 100030, guid: 333f7f3b2173ed34cb75c24d32ac949a, type: 3}
+  _challengeChunks:
+  - {fileID: 100030, guid: d2b71a522b3159d4199f6eb183e0c404, type: 3}
+  - {fileID: 100030, guid: e9a458302ce820848b9aa7d7daecaed3, type: 3}
+  - {fileID: 100030, guid: 9b24415034029f64991ed6c73df3e1e4, type: 3}
+  - {fileID: 100030, guid: 5e1266d9a270ae94b96e9616862a9e82, type: 3}
+  - {fileID: 100030, guid: 1eaddf9a6299fdf4494fff8de6ea3c94, type: 3}
+  - {fileID: 100030, guid: a4401853fa0548342ad51d7a38bd7e48, type: 3}
+  - {fileID: 100030, guid: 65f16bba1279f74428604a5cdf6253a5, type: 3}
+  - {fileID: 100030, guid: 6e39a78d17360544e94a2281f1248d55, type: 3}
+  - {fileID: 100030, guid: ee5039264c6b2514faec056c748ba9e9, type: 3}
+  - {fileID: 100030, guid: 6ea76e04fa8a92b4b9b3e27c573ae3d7, type: 3}
+  _poolSize: 6
+  _initialSpawnCount: 6
+  _maxSpawnCount: 10
+  _spawnTriggerDistance: 20
+  _basicCount: 3
+  _chunksPerTheme: 8
+  _startSpeed: 2
+  _speedStep: 0.25
+  _speedStepDistance: 30
+  _maxSpeed: 4
+  _themeData:
+  - ThemeName: Base
+    SideMaterial: {fileID: 2100000, guid: b05b644c89a0ba4478b6a251aa054ae0, type: 2}
+    TopMaterial: {fileID: 2100000, guid: 571fc9966aabaf94cafdbfb41ffbaaa6, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: 148334a6e27797942a2412bfb5e5ff62, type: 2}
+  - ThemeName: Jump
+    SideMaterial: {fileID: 2100000, guid: eb34d7f017aae5749ae1c680960b0bb6, type: 2}
+    TopMaterial: {fileID: 2100000, guid: 222a27dfce2594a4792a59f1fc5d098a, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: 0b457c9b2ae15784aa2a548c24f3ae4f, type: 2}
+  - ThemeName: Obstacle
+    SideMaterial: {fileID: 2100000, guid: a70da5892a7367e43bc8b3c4b4647ce1, type: 2}
+    TopMaterial: {fileID: 2100000, guid: b90cb02dc03604a4eb3fa73c0d75ba39, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: 146a67f7504bb094d81bd795c3b584ef, type: 2}
+  - ThemeName: Flip
+    SideMaterial: {fileID: 2100000, guid: 66d6c05af0cfa5e4aadd93178ab1b0ee, type: 2}
+    TopMaterial: {fileID: 2100000, guid: dc11ca13a59608044b7751711a509251, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: d90298bf2b47d0a42b3c42b225e8ce5e, type: 2}
+  - ThemeName: Flip_Jump
+    SideMaterial: {fileID: 2100000, guid: 0c7b289bb6938954b979b4682e753822, type: 2}
+    TopMaterial: {fileID: 2100000, guid: 974ee3cd1392d1743a6d0c4b04cd7de1, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: 8937fb59962f6044bab0833fcaa1331d, type: 2}
+  - ThemeName: BlackOut
+    SideMaterial: {fileID: 2100000, guid: 59bc5cbc907b2514e9ffaf5d8fd03d16, type: 2}
+    TopMaterial: {fileID: 2100000, guid: e5bffb025c97b7647a10a4ebe66681b0, type: 2}
+    SkyboxMaterial: {fileID: 2100000, guid: 9bfabea869b57624095996e09724ead4, type: 2}
+--- !u!4 &1052191547
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052191545}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1070447518
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10259,7 +10352,6 @@ MonoBehaviour:
   - {fileID: 1230846794}
   _settingCtrlSelectedSprite: {fileID: 21300000, guid: 51100aa3ba0106344be063a53873a7b8, type: 3}
   _settingCtrlNormalSprite: {fileID: 21300000, guid: 239070175412bd447abe30bdda85eec5, type: 3}
-  _rotationSpeed: 1000
   _goalReachDistance: 1.2
   _jelliesForThreeStars: 6
 --- !u!114 &2135503763
@@ -10335,3 +10427,4 @@ SceneRoots:
   - {fileID: 35445073}
   - {fileID: 2135503761}
   - {fileID: 1590312879}
+  - {fileID: 1052191547}
