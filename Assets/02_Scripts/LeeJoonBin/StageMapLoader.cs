@@ -188,17 +188,22 @@ public class StageMapLoader : MonoBehaviour
         ApplySelectedSkin(_spawnedPlayerObj);
     }
 
-    /// <summary> 로비에서 장착한 스킨(색상·표정·머티리얼·오라)을 인게임 플레이어에 적용 </summary>
+    /// <summary> 로비에서 장착한 스킨(색상·표정·머티리얼·액세서리·오라)을 인게임 플레이어와 꼬리 젤리 풀에 적용 </summary>
     private void ApplySelectedSkin(GameObject playerObj)
     {
+        int skinIndex = UIManager.Instance != null
+            ? UIManager.Instance.SelectedSkinIndex
+            : PlayerPrefs.GetInt("SelectedSkinIndex", 0);
+
+        if (PoolManager.Instance != null)
+        {
+            PoolManager.Instance.PrepareSkinPool(skinIndex);
+        }
+
         if (playerObj == null || _arrSkinPrefabs == null || _arrSkinPrefabs.Length == 0)
         {
             return;
         }
-
-        int skinIndex = UIManager.Instance != null
-            ? UIManager.Instance.SelectedSkinIndex
-            : PlayerPrefs.GetInt("SelectedSkinIndex", 0);
 
         int clampedIdx = Mathf.Clamp(skinIndex, 0, _arrSkinPrefabs.Length - 1);
         GameObject skinPrefab = _arrSkinPrefabs[clampedIdx];
@@ -226,26 +231,38 @@ public class StageMapLoader : MonoBehaviour
         Transform playerVisual = playerObj.transform.Find("Visual");
         if (skinVisual != null && playerVisual != null)
         {
-            Transform existingAura = playerVisual.Find("AuraFX");
-            if (existingAura != null)
+            // 기존 추가 액세서리·이펙트 정리 (기본 바디 'default'만 유지)
+            for (int i = playerVisual.childCount - 1; i >= 0; i--)
             {
-                Destroy(existingAura.gameObject);
+                Transform child = playerVisual.GetChild(i);
+                if (child.name != "default")
+                {
+                    Destroy(child.gameObject);
+                }
             }
 
-            Transform skinAura = skinVisual.Find("AuraFX");
-            if (skinAura != null)
+            SlimeMotion motion = playerObj.GetComponent<SlimeMotion>();
+            for (int i = 0; i < skinVisual.childCount; i++)
             {
-                GameObject auraObj = Instantiate(skinAura.gameObject, playerVisual);
-                auraObj.name = "AuraFX";
-                auraObj.transform.localPosition = skinAura.localPosition;
-                auraObj.transform.localRotation = skinAura.localRotation;
-                auraObj.transform.localScale = skinAura.localScale;
-
-                SlimeMotion motion = playerObj.GetComponent<SlimeMotion>();
-                ParticleSystem ps = auraObj.GetComponent<ParticleSystem>();
-                if (motion != null && ps != null)
+                Transform srcChild = skinVisual.GetChild(i);
+                if (srcChild.name == "default")
                 {
-                    motion.aura = ps;
+                    continue;
+                }
+
+                GameObject clone = Instantiate(srcChild.gameObject, playerVisual);
+                clone.name = srcChild.name;
+                clone.transform.localPosition = srcChild.localPosition;
+                clone.transform.localRotation = srcChild.localRotation;
+                clone.transform.localScale = srcChild.localScale;
+
+                if (motion != null && srcChild.name == "AuraFX")
+                {
+                    ParticleSystem ps = clone.GetComponent<ParticleSystem>();
+                    if (ps != null)
+                    {
+                        motion.aura = ps;
+                    }
                 }
             }
         }

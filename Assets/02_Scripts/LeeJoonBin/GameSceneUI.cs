@@ -777,6 +777,11 @@ public class GameSceneUI : MonoBehaviour
         */
 
         Time.timeScale = 1f;
+        if (PoolManager.Instance != null)
+        {
+            PoolManager.Instance.ClearPool();
+        }
+
         if (_windowManager != null)
         {
             _windowManager.LoadSceneWithLoading("01_Lobby");
