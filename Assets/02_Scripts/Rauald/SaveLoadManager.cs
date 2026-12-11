@@ -21,9 +21,8 @@ public class SaveLoadManager
         {
             for(int i = curData.ListStageSaveData.Count; i < (index + 1); i++)
             {
-                curData.ListStageSaveData.Add(new StageSaveData());
+                curData.ListStageSaveData.Add(new StageSaveData(index + 1, false, 0, 0));
             }
-
         }
 
         // 현재 스테이지를 클리어 한 기록이 없고, 클리어 했다면
@@ -61,7 +60,7 @@ public class SaveLoadManager
         {
             for (int i = curData.ListSkinSaveData.Count; i < index; i++)
             {
-                curData.ListSkinSaveData.Add(new SkinSaveData());
+                curData.ListSkinSaveData.Add(new SkinSaveData(index, false));
             }
         }
 
