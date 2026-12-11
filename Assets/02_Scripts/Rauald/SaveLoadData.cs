@@ -65,11 +65,32 @@ public class SaveLoadData
     {
         new StageSaveData(),
         new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
+        new StageSaveData(),
         new StageSaveData()
     };
     // 스킨
     public List<SkinSaveData> ListSkinSaveData = new()
     {
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
+        new SkinSaveData(),
         new SkinSaveData(),
         new SkinSaveData(),
         new SkinSaveData()

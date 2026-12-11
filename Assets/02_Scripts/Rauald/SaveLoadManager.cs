@@ -15,25 +15,36 @@ public class SaveLoadManager
     /// <param name="starCnt"> 별 개수 </param>
     public void StageSaveData(int index, bool isClear, int score, int starCnt)
     {
+        // 스테이지 세이브 개수가 현재 스테이지 번호보다 작다면
+        // 스테이지가 추가 됫을때의 예외 처리
+        if (curData.ListStageSaveData.Count <= index)
+        {
+            for(int i = curData.ListStageSaveData.Count; i < index; i++)
+            {
+                curData.ListStageSaveData.Add(new StageSaveData());
+            }
+
+        }
+
         // 현재 스테이지를 클리어 한 기록이 없고, 클리어 했다면
-        if (!curData.ListStageSaveData[index].IsClear && isClear)
+        if (!curData.ListStageSaveData[index - 1].IsClear && isClear)
         {
             // 클리어 저장
-            curData.ListStageSaveData[index].IsClear = isClear;
+            curData.ListStageSaveData[index - 1].IsClear = isClear;
         }
 
         // 최고 기록 점수가 현재 점수보다 낮다면
-        if (curData.ListStageSaveData[index].Score < score)
+        if (curData.ListStageSaveData[index - 1].Score < score)
         { 
             // 기록 갱신
-            curData.ListStageSaveData[index].Score = score;
+            curData.ListStageSaveData[index - 1].Score = score;
         }
 
         // 최고 별 점수가 현재 별보다 낮다면
-        if (curData.ListStageSaveData[index].StarCnt < starCnt)
+        if (curData.ListStageSaveData[index - 1].StarCnt < starCnt)
         {
             // 별 갱신
-            curData.ListStageSaveData[index].StarCnt = starCnt;
+            curData.ListStageSaveData[index - 1].StarCnt = starCnt;
         }
 
         SaveData(curData);
@@ -44,6 +55,16 @@ public class SaveLoadManager
     /// <param name="isSkin"> 스킨 여부 </param>
     public void SkinSaveData(int index, bool isSkin)
     {
+        // 스테이지 세이브 개수가 현재 스테이지 번호보다 작다면
+        // 스테이지가 추가 됫을때의 예외 처리
+        if (curData.ListSkinSaveData.Count <= index)
+        {
+            for (int i = curData.ListSkinSaveData.Count; i < index; i++)
+            {
+                curData.ListSkinSaveData.Add(new SkinSaveData());
+            }
+        }
+
         // 현재 스킨이 없고, 스킨을 획득했다면
         if (!curData.ListSkinSaveData[index].IsSkin && isSkin)
         {
@@ -161,30 +182,10 @@ public class SaveLoadManager
                 Gold = 0,
                 // 미션
                 // 스테이지 리스트 생성
-                ListStageSaveData = new()
-                {
-                    new StageSaveData(),
-                    new StageSaveData(),
-                    new StageSaveData()
-                },
                 // 스킨
                 // 스킨 리스트 생성
-                ListSkinSaveData = new()
-                {
-                    new SkinSaveData(),
-                    new SkinSaveData(),
-                    new SkinSaveData()
-                },
                 // 미션
                 // 미션 리스트 생성
-                ListMissionSaveData = new()
-                {
-                    new MissionSaveData(),
-                    new MissionSaveData(),
-                    new MissionSaveData()
-                },
-
-                
 
                 IsForceSave = false,
 
