@@ -104,6 +104,8 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _controlChangeBtnImg;
     [SerializeField] private Button _controlChangeBtn;
     [SerializeField] private Text _settingCurControlTxt;
+    [SerializeField] private Button _privacyPolicyBtn;
+    [SerializeField] private string _privacyPolicyUrl = "";
 
     [Header("6. Mission Popup UI (Mission & Gold use Text)")]
     [SerializeField] private Image _missionPopupBG;
@@ -495,6 +497,11 @@ public class LobbySceneUI : MonoBehaviour
                 RefreshControlSelectVisuals(_ePendingControlType);
                 _windowManager.ShowWindow(EWindowType.ControlSelect);
             });
+        }
+
+        if (_privacyPolicyBtn != null)
+        {
+            _privacyPolicyBtn.onClick.AddListener(OnClickPrivacyPolicy);
         }
 
         if (_arrSkinSlotBtn != null)
@@ -998,6 +1005,18 @@ public class LobbySceneUI : MonoBehaviour
         if (_popupManager != null)
         {
             _popupManager.ShowPopup(EPopupType.Notice);
+        }
+    }
+
+    private void OnClickPrivacyPolicy()
+    {
+        if (!string.IsNullOrWhiteSpace(_privacyPolicyUrl))
+        {
+            Application.OpenURL(_privacyPolicyUrl.Trim());
+        }
+        else
+        {
+            ShowNotice("개인정보처리방침 페이지를\n준비 중입니다.");
         }
     }
 
