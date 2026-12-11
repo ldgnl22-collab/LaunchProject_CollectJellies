@@ -14,6 +14,14 @@ public class StageSaveData
     public int Score;
     // 별 개수
     public int StarCnt;
+
+    public StageSaveData (int stageIndex, bool isClear, int score, int starCnt)
+    {
+        StageIndex = stageIndex;
+        IsClear = isClear;
+        Score = score;
+        StarCnt = starCnt;
+    }
 }
 
 /// <summary> 스킨 저장 </summary>
@@ -24,6 +32,12 @@ public class SkinSaveData
     public int SkinIndex;
     // 스킨 여부
     public bool IsSkin;
+
+    public SkinSaveData (int skinIndex, bool isSkin)
+    {
+        SkinIndex = skinIndex;
+        IsSkin = isSkin;
+    }
 }
 
 /// <summary> 미션 저장 </summary>
@@ -38,6 +52,14 @@ public class MissionSaveData
     public bool IsClear;
     // 미션 현재 진행도
     public int CurProgress;
+
+    public MissionSaveData (int missionIndex, int missionDataIndex, bool isClear, int curProgress)
+    {
+        MissionIndex = missionIndex;
+        MissionDataIndex = missionDataIndex;
+        IsClear = isClear;
+        CurProgress = curProgress;
+    }
 }
 
 /// <summary> 아이템 저장 </summary>
@@ -63,44 +85,70 @@ public class SaveLoadData
     // 스테이지
     public List<StageSaveData> ListStageSaveData = new()
     {
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData(),
-        new StageSaveData()
+        new StageSaveData(1, false, 0, 0),
+        new StageSaveData(2, false, 0, 0),
+        new StageSaveData(3, false, 0, 0),
+        new StageSaveData(4, false, 0, 0),
+        new StageSaveData(5, false, 0, 0),
+        new StageSaveData(6, false, 0, 0),
+        new StageSaveData(7, false, 0, 0),
+        new StageSaveData(8, false, 0, 0),
+        new StageSaveData(9, false, 0, 0),
+        new StageSaveData(10, false, 0, 0),
+        new StageSaveData(11, false, 0, 0),
+        new StageSaveData(12, false, 0, 0),
+        new StageSaveData(13, false, 0, 0),
+        new StageSaveData(14, false, 0, 0),
+        new StageSaveData(15, false, 0, 0),
+        new StageSaveData(16, false, 0, 0),
+        new StageSaveData(17, false, 0, 0),
+        new StageSaveData(18, false, 0, 0),
+        new StageSaveData(19, false, 0, 0),
+        new StageSaveData(20, false, 0, 0),
+        new StageSaveData(21, false, 0, 0),
+        new StageSaveData(22, false, 0, 0),
+        new StageSaveData(23, false, 0, 0),
+        new StageSaveData(24, false, 0, 0)
     };
     // 스킨
     public List<SkinSaveData> ListSkinSaveData = new()
     {
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData(),
-        new SkinSaveData()
+        new SkinSaveData(1, true),
+        new SkinSaveData(2, false),
+        new SkinSaveData(3, false),
+        new SkinSaveData(4, false),
+        new SkinSaveData(5, false),
+        new SkinSaveData(6, false),
+        new SkinSaveData(7, false),
+        new SkinSaveData(8, false),
+        new SkinSaveData(9, false),
+        new SkinSaveData(10, false),
+        new SkinSaveData(11, false),
+        new SkinSaveData(12, false),
+        new SkinSaveData(13, false),
+        new SkinSaveData(14, false),
+        new SkinSaveData(15, false),
+        new SkinSaveData(16, false),
+        new SkinSaveData(17, false),
+        new SkinSaveData(18, false),
+        new SkinSaveData(19, false),
+        new SkinSaveData(20, false),
+        new SkinSaveData(21, false),
+        new SkinSaveData(22, false),
+        new SkinSaveData(23, false),
+        new SkinSaveData(24, false),
+        new SkinSaveData(25, false),
+        new SkinSaveData(26, false),
+        new SkinSaveData(27, false),
+        new SkinSaveData(28, false),
+        new SkinSaveData(29, false)
     };
     // 미션
     public List<MissionSaveData> ListMissionSaveData = new()
     {
-        new MissionSaveData(),
-        new MissionSaveData(),
-        new MissionSaveData()
+        new MissionSaveData(1, 0, false, 0),
+        new MissionSaveData(2, 0, false, 0),
+        new MissionSaveData(3, 0, false, 0)
     };
 
     // 강제 종료시 저장 파일
