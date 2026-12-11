@@ -7,11 +7,9 @@ public class StageMapLoader : MonoBehaviour
 {
     [Header("Stage Map Prefabs (1 ~ 24)")]
     [SerializeField] private GameObject[] _arrStageMapPrefab;
-    
-    /*
-    [Header("Map SkyBox(1 ~ 16)")]
-    [SerializeField] private Image[] _arrSkyBoxPrefab;
-    */
+
+    [Header("Stage SkyBox Materials (1 ~ 24)")]
+    [SerializeField] private Material[] _arrStageSkybox;
     
     [Header("Player Prefab")]
     [SerializeField] private GameObject _playerPrefab;
@@ -96,6 +94,8 @@ public class StageMapLoader : MonoBehaviour
 
         // 범위 보정 (0 ~ 배열 크기-1)
         int clampedIndex = Mathf.Clamp(stageIndex, 0, _arrStageMapPrefab.Length - 1);
+        ApplyStageSkybox(clampedIndex);
+
         GameObject mapPrefab = _arrStageMapPrefab[clampedIndex];
 
         if (mapPrefab != null)
@@ -103,6 +103,21 @@ public class StageMapLoader : MonoBehaviour
             _spawnedMapObj = Instantiate(mapPrefab, Vector3.zero, Quaternion.identity);
             _spawnedMapObj.name = $"Map_Stage_{clampedIndex + 1}_{mapPrefab.name}";
             _endPointTransform = FindPointTransform(_spawnedMapObj.transform, "End_Point", "EndPoint");
+        }
+    }
+
+    private void ApplyStageSkybox(int stageIndex)
+    {
+        if (_arrStageSkybox == null || stageIndex < 0 || stageIndex >= _arrStageSkybox.Length)
+        {
+            return;
+        }
+
+        Material skyboxMat = _arrStageSkybox[stageIndex];
+        if (skyboxMat != null)
+        {
+            RenderSettings.skybox = skyboxMat;
+            DynamicGI.UpdateEnvironment();
         }
     }
 

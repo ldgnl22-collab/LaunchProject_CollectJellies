@@ -2229,6 +2229,31 @@ MonoBehaviour:
   - {fileID: 5681053389715246618, guid: 827e4857356597243827d14008729884, type: 3}
   - {fileID: 9040323594112160399, guid: 346d73a01a95d9d49ac256ce476974f2, type: 3}
   - {fileID: 7601056725324232821, guid: 28426fc67b82b8c4a96c27bf0127d126, type: 3}
+  _arrStageSkybox:
+  - {fileID: 2100000, guid: f1c35a11f98d4bfaabb64a2c35c7a6be, type: 2}
+  - {fileID: 2100000, guid: d893e6455dffa66449d5d3be6c770130, type: 2}
+  - {fileID: 2100000, guid: 148334a6e27797942a2412bfb5e5ff62, type: 2}
+  - {fileID: 2100000, guid: 61f7e748bd3a8cb5cc94d62ebda7d6f1, type: 2}
+  - {fileID: 2100000, guid: bfd7eefe6928c8b47b01b5d4c46b6dad, type: 2}
+  - {fileID: 2100000, guid: 36a08b3622446eb4a8af15e3b1c6f844, type: 2}
+  - {fileID: 2100000, guid: 0b457c9b2ae15784aa2a548c24f3ae4f, type: 2}
+  - {fileID: 2100000, guid: 793c58d0a29c0b2ccdd968768f49fe70, type: 2}
+  - {fileID: 2100000, guid: fc6b5265df0a63a4693593736a733d48, type: 2}
+  - {fileID: 2100000, guid: 2e1826dda89c3434287eaf4fc5f48bb9, type: 2}
+  - {fileID: 2100000, guid: d90298bf2b47d0a42b3c42b225e8ce5e, type: 2}
+  - {fileID: 2100000, guid: 160627e418bd1952bc1bb91f90f21c13, type: 2}
+  - {fileID: 2100000, guid: ace334a7dcdf14f4894ce13a7a6f19f7, type: 2}
+  - {fileID: 2100000, guid: 70c4d4bf67dde9a41b1b3828d334bf32, type: 2}
+  - {fileID: 2100000, guid: 8937fb59962f6044bab0833fcaa1331d, type: 2}
+  - {fileID: 2100000, guid: a096fff124a725afbacbdc4675a6581b, type: 2}
+  - {fileID: 2100000, guid: 8e1de37a92907704da872db8f8c04959, type: 2}
+  - {fileID: 2100000, guid: 7bdb8a784b05d7048be7e99bf2ac1413, type: 2}
+  - {fileID: 2100000, guid: 146a67f7504bb094d81bd795c3b584ef, type: 2}
+  - {fileID: 2100000, guid: 7fc46423c614e3574d7aa518edd0c023, type: 2}
+  - {fileID: 2100000, guid: 4f7365d9174b5d648b7ccf0f13e1917f, type: 2}
+  - {fileID: 2100000, guid: 1298e1fe336e2f84b816e3f51c0a7eaa, type: 2}
+  - {fileID: 2100000, guid: 9bfabea869b57624095996e09724ead4, type: 2}
+  - {fileID: 2100000, guid: 196bbe1e45802c902196efa880c5f558, type: 2}
   _playerPrefab: {fileID: 3739417610299174057, guid: 6f2e43f6e42f2d349bcf5f7e2810f525, type: 3}
   _arrSkinPrefabs:
   - {fileID: 8007279076901010222, guid: 59c024759749633469cbbe7a9de11a5e, type: 3}
