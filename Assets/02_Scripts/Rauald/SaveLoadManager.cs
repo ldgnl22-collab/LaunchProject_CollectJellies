@@ -27,24 +27,24 @@ public class SaveLoadManager
         }
 
         // 현재 스테이지를 클리어 한 기록이 없고, 클리어 했다면
-        if (!curData.ListStageSaveData[index - 1].IsClear && isClear)
+        if (!curData.ListStageSaveData[index].IsClear && isClear)
         {
             // 클리어 저장
-            curData.ListStageSaveData[index - 1].IsClear = isClear;
+            curData.ListStageSaveData[index].IsClear = isClear;
         }
 
         // 최고 기록 점수가 현재 점수보다 낮다면
-        if (curData.ListStageSaveData[index - 1].Score < score)
+        if (curData.ListStageSaveData[index].Score < score)
         { 
             // 기록 갱신
-            curData.ListStageSaveData[index - 1].Score = score;
+            curData.ListStageSaveData[index].Score = score;
         }
 
         // 최고 별 점수가 현재 별보다 낮다면
-        if (curData.ListStageSaveData[index - 1].StarCnt < starCnt)
+        if (curData.ListStageSaveData[index].StarCnt < starCnt)
         {
             // 별 갱신
-            curData.ListStageSaveData[index - 1].StarCnt = starCnt;
+            curData.ListStageSaveData[index].StarCnt = starCnt;
         }
 
         SaveData(curData);
