@@ -20,8 +20,9 @@ public class JellyTrail : MonoBehaviour
 
         private Transform _transform;
         private float _totalDistance;
+        private float _headDistance; // 마지막 기록 점 + 아직 기록 안 된 현재 위치까지의 거리
 
-        public float TotalDistance => _totalDistance;
+        public float TotalDistance => _headDistance;
         public float Spacing => _spacing;
         public int FollowerCount => _followers.Count;
         
@@ -34,7 +35,8 @@ public class JellyTrail : MonoBehaviour
         private void LateUpdate()
         {
             Record();
-            
+            UpdateHeadDistance();
+
             for (int i = 0; i < _followers.Count; i++)
             {
                 _followers[i].Follow(); //i번째 젤리 위치와 방향.
@@ -46,6 +48,7 @@ public class JellyTrail : MonoBehaviour
             _points.Clear();
             _jumpDistances.Clear();
             _totalDistance = 0f;
+            _headDistance = 0f;
             AddPoint();
         }
         
@@ -91,7 +94,16 @@ public class JellyTrail : MonoBehaviour
                  rotation = first.Rotation;
                  return;
             }
-            
+
+            if (distance >= last.Distance)
+            {
+                // 마지막 기록 점 ~ 플레이어 현재 위치 사이 보간 (기록 간격 때문에 멈칫하는 현상 방지)
+                float headT = Mathf.InverseLerp(last.Distance, _headDistance, distance);
+                position = Vector3.Lerp(last.Position, _transform.position, headT);
+                rotation = Quaternion.Slerp(last.Rotation, _transform.rotation, headT);
+                return;
+            }
+
             for (int i = _points.Count - 1; i > 0; i--)
             {
                 TrailPoint a = _points[i - 1];
@@ -135,6 +147,13 @@ public class JellyTrail : MonoBehaviour
              AddPoint();
              RemoveOldData();
          }
+
+        private void UpdateHeadDistance()
+        {
+            TrailPoint last = _points[_points.Count - 1];
+            Vector3 move = _transform.position - last.Position;
+            _headDistance = _totalDistance + Vector3.ProjectOnPlane(move, _transform.up).magnitude;
+        }
 
         private void AddPoint()
         {
