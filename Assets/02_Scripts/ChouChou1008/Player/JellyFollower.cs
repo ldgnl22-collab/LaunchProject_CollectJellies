@@ -46,5 +46,6 @@ public class JellyFollower : MonoBehaviour
     {
         _motion = GetComponent<SlimeMotion>();
         _transform = transform;
+        _motion.useClipHop = false;
     }
 }
