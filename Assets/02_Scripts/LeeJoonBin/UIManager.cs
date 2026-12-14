@@ -6,6 +6,7 @@ public class UIManager : Singleton<UIManager>
     private const string CONTROL_INIT_KEY = "IsControlInitialized";
     private const string CONTROL_TYPE_KEY = "SelectedControlType";
     private const string SELECTED_SKIN_KEY = "SelectedSkinIndex";
+    private const float SECONDS_PER_MINUTE = 60f;
 
     [SerializeField] private WindowManager _windowManager;
     [SerializeField] private PopupManager _popupManager;
@@ -15,6 +16,7 @@ public class UIManager : Singleton<UIManager>
     private EDifficultyType _eCurDifficultyType;
     private int _selectedStageIndex;
     private int _selectedSkinIndex;
+    private float _accumulatedConnectSeconds;
 
     public WindowManager WindowManager => _windowManager;
     public PopupManager PopupManager => _popupManager;
@@ -46,6 +48,39 @@ public class UIManager : Singleton<UIManager>
     private void OnDisable()
     {
         UnbindLoadingEvents();
+    }
+
+    private void Update()
+    {
+        UpdateConnectTimeMission();
+    }
+
+    private void UpdateConnectTimeMission()
+    {
+        _accumulatedConnectSeconds += Time.unscaledDeltaTime;
+        if (_accumulatedConnectSeconds < SECONDS_PER_MINUTE)
+        {
+            return;
+        }
+
+        if (MissionManager.Instance == null || !HasActiveDailyMission())
+        {
+            return;
+        }
+
+        int elapsedMinutes = Mathf.FloorToInt(_accumulatedConnectSeconds / SECONDS_PER_MINUTE);
+        _accumulatedConnectSeconds -= elapsedMinutes * SECONDS_PER_MINUTE;
+        MissionManager.Instance.UpdateMissionProgress(MissionType.TotalPlayTime, elapsedMinutes);
+    }
+
+    private bool HasActiveDailyMission()
+    {
+        foreach (MissionData _ in MissionManager.Instance.GetDailyMissionList())
+        {
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary> 씬별 WindowManager 및 PopupManager 참조 갱신 </summary>
