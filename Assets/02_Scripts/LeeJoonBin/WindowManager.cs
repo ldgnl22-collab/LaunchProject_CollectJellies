@@ -2,6 +2,10 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+#if UNITY_ANDROID
+using Google.Play.AppUpdate;
+using Google.Play.Common;
+#endif
 
 /// <summary> 전체 화면(Window) 전환 및 로딩 화면을 관리하는 매니저 </summary>
 public class WindowManager : MonoBehaviour
@@ -79,6 +83,7 @@ public class WindowManager : MonoBehaviour
             return;
         }
 
+        StartCoroutine(CheckForUpdate());
         StartCoroutine(CoLoadScene(sceneName));
     }
 
@@ -125,4 +130,63 @@ public class WindowManager : MonoBehaviour
 
         _isLoadingScene = false;
     }
+    
+#if UNITY_ANDROID
+    IEnumerator CheckForUpdate()
+    {
+        Debug.Log("업뎃");
+        yield return new WaitForSeconds(0.5f);
+    
+        AppUpdateManager appUpdateManager = new AppUpdateManager();
+ 
+        PlayAsyncOperation<AppUpdateInfo, AppUpdateErrorCode> appUpdateInfoOperation = appUpdateManager.GetAppUpdateInfo();
+ 
+        yield return appUpdateInfoOperation; //업데이트 가능한지 체크 중
+ 
+        if (appUpdateInfoOperation.IsSuccessful)
+        {
+            var appUpdateInfoResult = appUpdateInfoOperation.GetResult();
+ 
+            if(appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateAvailable)
+            {
+                var appUpdateOptions = AppUpdateOptions.ImmediateAppUpdateOptions();
+ 
+                var startUpdateRequest = appUpdateManager.StartUpdate(appUpdateInfoResult,appUpdateOptions);
+                
+                while(!startUpdateRequest.IsDone)
+                {
+                    if(startUpdateRequest.Status == AppUpdateStatus.Downloading)
+                    {
+                        Debug.Log("업데이트 다운로드 진행중");
+ 
+                    }
+                    else if(startUpdateRequest.Status == AppUpdateStatus.Downloaded)
+                    {
+                        Debug.Log("다운로드가 완료");
+                    }
+ 
+                    yield return null;
+                }
+ 
+                var result = appUpdateManager.CompleteUpdate();
+ 
+                while(!result.IsDone)
+                {
+                    yield return new WaitForEndOfFrame();
+                }
+ 
+                yield return (int)startUpdateRequest.Status;
+            }
+            else if(appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateNotAvailable)
+            {
+                Debug.Log("업데이트가 없습니다");
+            }
+        }
+        else
+        {
+            Debug.Log("업데이트 에러");
+            yield return null;
+        }
+    }
+#endif
 }
