@@ -224,6 +224,12 @@ public class LobbySceneUI : MonoBehaviour
         // 게임 시작 시 일일 미션 초기화 체크
         GameManager.Instance.CheckDailyReset();
 
+        // 1번 미션: 출석체크 (게임 접속 시 완료)
+        if (MissionManager.Instance != null)
+        {
+            MissionManager.Instance.UpdateMissionProgress(MissionType.EnterGame, 1);
+        }
+
         if (_saveLoadData != null)
         {
             UpdateGoldText(_saveLoadData.Gold);
