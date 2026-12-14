@@ -4784,7 +4784,7 @@ MonoBehaviour:
   _skinSlotNormalSprite: {fileID: 21300000, guid: 890cd0c7e19d0a44f8cffe89fecaa6c1, type: 3}
   _skinSlotSelectedSprite: {fileID: 21300000, guid: bf080e708b9b7c84191a0e088f0cea70, type: 3}
   _skinGoldTxt: {fileID: 1264548362}
-  _arrSkinPrices: 000000000000000000000000000000000000000000000000000000000000000000000000
+  _arrSkinPrices: 000000006400000064000000640000006400000064000000640000006400000064000000
   _stageBG: {fileID: 1884589937}
   _stageTitleImg: {fileID: 1152782788}
   _stageSettingBtnImg: {fileID: 982867571}
@@ -14696,7 +14696,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 16
-    m_MaxSize: 42
+    m_MaxSize: 46
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -27993,6 +27993,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
       value: 0.6215238
       objectReference: {fileID: 0}
@@ -32611,6 +32615,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3550042233828309785, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
+      propertyPath: m_RaycastTarget
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
@@ -48948,7 +48956,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 16
-    m_MaxSize: 42
+    m_MaxSize: 46
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -55501,6 +55509,10 @@ PrefabInstance:
       value: CJ_Button_Lavender
       objectReference: {fileID: 0}
     - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4201123693907580654, guid: 933e4c4e6542e454483492fc21e74d4e, type: 3}
       propertyPath: m_PixelsPerUnitMultiplier
       value: 0.6215238
       objectReference: {fileID: 0}
@@ -59146,7 +59158,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 16
-    m_MaxSize: 42
+    m_MaxSize: 46
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
