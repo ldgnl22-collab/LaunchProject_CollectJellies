@@ -284,6 +284,12 @@ public class GameManager : Singleton<GameManager>
         _saveLoadManager.MissionSaveData(index, dataIndex, isClear, progress);
     }
 
+    public void SaveGold(int gold)
+    {
+        SaveCurrentTime(DateTime.UtcNow);
+        _saveLoadManager.GoldSaveData(gold);
+    }
+
     public void SaveForceQuit(int mapIndex, Transform playerTr, int jellies, int score, Transform[] itemTr, int[] itemType)
     {
         SaveCurrentTime(DateTime.UtcNow);

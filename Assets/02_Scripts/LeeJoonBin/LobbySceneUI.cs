@@ -56,6 +56,8 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Image _skinPreviewImg;
     [SerializeField] private Sprite _skinSlotNormalSprite;
     [SerializeField] private Sprite _skinSlotSelectedSprite;
+    [SerializeField] private Text _skinGoldTxt;
+    [SerializeField] private int[] _arrSkinPrices;
 
     [Header("4. Stage Window UI")]
     [SerializeField] private Image _stageBG;
@@ -117,6 +119,7 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Text[] _arrMissionDetailTxt;
     [SerializeField] private Text[] _arrMissionProgressTxt;
     [SerializeField] private Text[] _arrMissionRewardGoldTxt;
+    [SerializeField] private Button[] _arrMissionClaimBtn;
 
     [Header("7. Stage Confirm & Notice Popup UI (All Image)")]
     [SerializeField] private Image _confirmPopupBG;
@@ -137,7 +140,10 @@ public class LobbySceneUI : MonoBehaviour
     private EGameModeType _eCurGameModeType = EGameModeType.Normal;
     private EDifficultyType _eCurDifficultyType = EDifficultyType.Easy;
     private int _selectedStageIndex = 0;
+    private int _pendingPurchaseSkinIndex = -1;
+    private readonly List<MissionData> _displayedMissions = new List<MissionData>();
     private SaveLoadData _saveLoadData;
+    private const string MISSION_CLAIMED_KEY_PREFIX = "MissionClaimed_";
     private Text _skinPreviewNameTxt;
     private Text _skinPreviewDescTxt;
 
@@ -245,10 +251,92 @@ public class LobbySceneUI : MonoBehaviour
     /// <summary> 골드 텍스트 갱신 (Text 사용) </summary>
     public void UpdateGoldText(int goldAmount)
     {
+        string formatted = goldAmount.ToString("N0");
         if (_goldTxt != null)
         {
-            _goldTxt.text = goldAmount.ToString("N0");
+            _goldTxt.text = formatted;
         }
+
+        if (_skinGoldTxt != null)
+        {
+            _skinGoldTxt.text = formatted;
+        }
+    }
+
+    private int GetCurrentGold()
+    {
+        if (_saveLoadData == null && GameManager.Instance != null && GameManager.Instance.SaveLoadManager != null)
+        {
+            _saveLoadData = GameManager.Instance.SaveLoadManager.CurData ?? GameManager.Instance.SaveLoadManager.LoadData();
+        }
+
+        return _saveLoadData != null ? _saveLoadData.Gold : 0;
+    }
+
+    private void SetAndSaveGold(int newGold)
+    {
+        int clamped = Mathf.Max(0, newGold);
+        if (_saveLoadData != null)
+        {
+            _saveLoadData.Gold = clamped;
+        }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SaveGold(clamped);
+            if (_saveLoadData == null && GameManager.Instance.SaveLoadManager != null)
+            {
+                _saveLoadData = GameManager.Instance.SaveLoadManager.CurData;
+            }
+        }
+
+        UpdateGoldText(clamped);
+    }
+
+    private int GetMissionRewardGold(MissionData data)
+    {
+        return data != null ? Mathf.Max(0, data.Reward) : 0;
+    }
+
+    private string GetMissionClaimedKey(int missionId)
+    {
+        return $"{MISSION_CLAIMED_KEY_PREFIX}{System.DateTime.UtcNow:yyyyMMdd}_{missionId}";
+    }
+
+    private bool IsMissionRewardClaimed(int missionId)
+    {
+        return PlayerPrefs.GetInt(GetMissionClaimedKey(missionId), 0) == 1;
+    }
+
+    private void MarkMissionRewardClaimed(int missionId)
+    {
+        PlayerPrefs.SetInt(GetMissionClaimedKey(missionId), 1);
+        PlayerPrefs.Save();
+    }
+
+    private int GetSkinPrice(int slotIndex)
+    {
+        if (_arrSkinPrices != null && slotIndex >= 0 && slotIndex < _arrSkinPrices.Length)
+        {
+            return Mathf.Max(0, _arrSkinPrices[slotIndex]);
+        }
+
+        return 0;
+    }
+
+    private bool IsSkinUnlocked(int slotIndex)
+    {
+        if (slotIndex == 0)
+        {
+            return true;
+        }
+
+        if (_saveLoadData != null && _saveLoadData.ListSkinSaveData != null && slotIndex >= 0 && slotIndex < _saveLoadData.ListSkinSaveData.Count)
+        {
+            return _saveLoadData.ListSkinSaveData[slotIndex].IsSkin;
+        }
+
+        return false;
     }
 
     private void CacheMissionProgressFills()
@@ -334,16 +422,21 @@ public class LobbySceneUI : MonoBehaviour
 
         int slotLimit = _arrMissionDetailTxt != null ? _arrMissionDetailTxt.Length : activeMissions.Count;
         int count = Mathf.Min(activeMissions.Count, slotLimit);
+        _displayedMissions.Clear();
 
         for (int index = 0; index < count; index++)
         {
             MissionData data = activeMissions[index];
+            _displayedMissions.Add(data);
             progressById.TryGetValue(data.Id, out MissionProgress progress);
 
             bool isClear = progress != null && progress.IsClear;
+            bool isClaimed = isClear && IsMissionRewardClaimed(data.Id);
+            bool canClaim = isClear && !isClaimed;
             int curProgress = progress != null ? progress.CurProgress : 0;
             int targetValue = Mathf.Max(1, data.TargetValue);
             float fillRatio = isClear ? 1f : Mathf.Clamp01((float)curProgress / targetValue);
+            int rewardGold = GetMissionRewardGold(data);
 
             if (_arrMissionDetailTxt != null && index < _arrMissionDetailTxt.Length && _arrMissionDetailTxt[index] != null)
             {
@@ -352,7 +445,39 @@ public class LobbySceneUI : MonoBehaviour
 
             if (_arrMissionRewardGoldTxt != null && index < _arrMissionRewardGoldTxt.Length && _arrMissionRewardGoldTxt[index] != null)
             {
-                _arrMissionRewardGoldTxt[index].text = data.Reward.ToString("N0") + " G";
+                if (isClaimed)
+                {
+                    _arrMissionRewardGoldTxt[index].text = "완료";
+                }
+                else if (canClaim)
+                {
+                    _arrMissionRewardGoldTxt[index].text = $"받기\n{rewardGold:N0}G";
+                }
+                else
+                {
+                    _arrMissionRewardGoldTxt[index].text = rewardGold.ToString("N0") + " G";
+                }
+            }
+
+            if (_arrMissionClaimBtn != null && index < _arrMissionClaimBtn.Length && _arrMissionClaimBtn[index] != null)
+            {
+                _arrMissionClaimBtn[index].interactable = canClaim;
+                Image btnImg = _arrMissionClaimBtn[index].targetGraphic as Image;
+                if (btnImg != null)
+                {
+                    if (canClaim)
+                    {
+                        btnImg.color = new Color(1f, 0.88f, 0.35f, 1f);
+                    }
+                    else if (isClaimed)
+                    {
+                        btnImg.color = new Color(0.75f, 0.75f, 0.78f, 1f);
+                    }
+                    else
+                    {
+                        btnImg.color = Color.white;
+                    }
+                }
             }
 
             if (_arrMissionProgressTxt != null && index < _arrMissionProgressTxt.Length && _arrMissionProgressTxt[index] != null)
@@ -365,6 +490,41 @@ public class LobbySceneUI : MonoBehaviour
                 _arrMissionProgressFillImg[index].fillAmount = fillRatio;
             }
         }
+    }
+
+    private void OnClickMissionClaim(int slotIndex)
+    {
+        if (MissionManager.Instance == null || slotIndex < 0 || slotIndex >= _displayedMissions.Count)
+        {
+            return;
+        }
+
+        MissionData data = _displayedMissions[slotIndex];
+        if (data == null || IsMissionRewardClaimed(data.Id))
+        {
+            return;
+        }
+
+        MissionProgress progress = null;
+        foreach (MissionProgress p in MissionManager.Instance.GetMissionProgress())
+        {
+            if (p != null && p.MissionId == data.Id)
+            {
+                progress = p;
+                break;
+            }
+        }
+
+        if (progress == null || !progress.IsClear)
+        {
+            return;
+        }
+
+        int rewardGold = GetMissionRewardGold(data);
+        SetAndSaveGold(GetCurrentGold() + rewardGold);
+        MarkMissionRewardClaimed(data.Id);
+        RefreshMissionUI();
+        ShowNotice($"미션 보상 {rewardGold:N0} G를\n획득했습니다!");
     }
 
     /// <summary> 스킨 슬롯 해금 상태 갱신 </summary>
@@ -462,6 +622,8 @@ public class LobbySceneUI : MonoBehaviour
             _windowManager.ShowWindow(EWindowType.Skin);
             EnsureJellyShowcase();
             if (_jellyShowcase != null) _jellyShowcase.SetViewMode(true);
+            UpdateGoldText(GetCurrentGold());
+            RefreshSkinSlots();
             ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
         });
         if (_stageBtn != null) _stageBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Stage));
@@ -522,6 +684,18 @@ public class LobbySceneUI : MonoBehaviour
             }
         }
 
+        if (_arrMissionClaimBtn != null)
+        {
+            for (int i = 0; i < _arrMissionClaimBtn.Length; i++)
+            {
+                int slotIndex = i;
+                if (_arrMissionClaimBtn[i] != null)
+                {
+                    _arrMissionClaimBtn[i].onClick.AddListener(() => OnClickMissionClaim(slotIndex));
+                }
+            }
+        }
+
         if (_arrStageItemBtn != null)
         {
             for (int i = 0; i < _arrStageItemBtn.Length; i++)
@@ -538,6 +712,7 @@ public class LobbySceneUI : MonoBehaviour
         {
             _stageStartBtn.onClick.AddListener(() =>
             {
+                _pendingPurchaseSkinIndex = -1;
                 UpdateStageConfirmPopup(_selectedStageIndex);
                 _popupManager.ShowPopup(EPopupType.StageConfirm);
             });
@@ -553,6 +728,13 @@ public class LobbySceneUI : MonoBehaviour
             _noBtn.onClick.AddListener(() =>
             {
                 _popupManager.HidePopup(EPopupType.StageConfirm);
+                if (_pendingPurchaseSkinIndex >= 0)
+                {
+                    _pendingPurchaseSkinIndex = -1;
+                    ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
+                    return;
+                }
+
                 if (_eCurGameModeType == EGameModeType.Infinite)
                 {
                     _eCurGameModeType = EGameModeType.Normal;
@@ -673,10 +855,12 @@ public class LobbySceneUI : MonoBehaviour
 
     private void OnClickSkinSlot(int slotIndex)
     {
-        bool isLocked = _arrSkinLockImg != null && slotIndex < _arrSkinLockImg.Length && _arrSkinLockImg[slotIndex] != null && _arrSkinLockImg[slotIndex].gameObject.activeSelf;
-        if (isLocked)
+        if (!IsSkinUnlocked(slotIndex))
         {
-            ShowNotice("아직 해금되지 않은\n스킨입니다.");
+            ApplySelectedSkinVisual(slotIndex, false);
+            _pendingPurchaseSkinIndex = slotIndex;
+            UpdateSkinPurchaseConfirmPopup(slotIndex);
+            _popupManager.ShowPopup(EPopupType.StageConfirm);
             return;
         }
 
@@ -691,6 +875,67 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         ApplySelectedSkinVisual(slotIndex, true);
+    }
+
+    private void UpdateSkinPurchaseConfirmPopup(int slotIndex)
+    {
+        CacheConfirmPopupTexts();
+
+        int safeIdx = Mathf.Clamp(slotIndex, 0, SkinDisplayNames.Length - 1);
+        int price = GetSkinPrice(slotIndex);
+        int curGold = GetCurrentGold();
+
+        if (_confirmStageTitleTxt != null)
+        {
+            _confirmStageTitleTxt.text = SkinDisplayNames[safeIdx];
+        }
+
+        if (_confirmStageDescTxt != null)
+        {
+            _confirmStageDescTxt.text = $"{price:N0} G로 구매하시겠습니까?\n(보유: {curGold:N0} G)";
+        }
+    }
+
+    private void TryPurchaseSkin(int slotIndex)
+    {
+        int price = GetSkinPrice(slotIndex);
+        int curGold = GetCurrentGold();
+
+        if (curGold < price)
+        {
+            ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
+            ShowNotice($"골드가 부족합니다!\n(필요: {price:N0} G / 보유: {curGold:N0} G)");
+            return;
+        }
+
+        SetAndSaveGold(curGold - price);
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.SaveSkin(slotIndex, true);
+        }
+
+        if (_saveLoadData != null && _saveLoadData.ListSkinSaveData != null && slotIndex >= 0 && slotIndex < _saveLoadData.ListSkinSaveData.Count)
+        {
+            _saveLoadData.ListSkinSaveData[slotIndex].IsSkin = true;
+        }
+
+        RefreshSkinSlots();
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.SaveSelectedSkin(slotIndex);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("SelectedSkinIndex", slotIndex);
+            PlayerPrefs.Save();
+        }
+
+        ApplySelectedSkinVisual(slotIndex, true);
+
+        int safeIdx = Mathf.Clamp(slotIndex, 0, SkinDisplayNames.Length - 1);
+        ShowNotice($"{SkinDisplayNames[safeIdx]} 스킨을\n구매했습니다!");
     }
 
     private int GetSavedSkinIndex()
@@ -742,7 +987,15 @@ public class LobbySceneUI : MonoBehaviour
         CacheSkinPreviewTexts();
         int safeIdx = Mathf.Clamp(skinIndex, 0, SkinDisplayNames.Length - 1);
         if (_skinPreviewNameTxt != null) _skinPreviewNameTxt.text = SkinDisplayNames[safeIdx];
-        if (_skinPreviewDescTxt != null) _skinPreviewDescTxt.text = SkinDisplayDescs[safeIdx];
+        if (_skinPreviewDescTxt != null)
+        {
+            string desc = SkinDisplayDescs[safeIdx];
+            if (!IsSkinUnlocked(skinIndex))
+            {
+                desc = $"{desc} ({GetSkinPrice(skinIndex):N0} G)";
+            }
+            _skinPreviewDescTxt.text = desc;
+        }
 
         if (_arrSkinSlotBtn != null && (_skinSlotNormalSprite != null || _skinSlotSelectedSprite != null))
         {
@@ -845,6 +1098,7 @@ public class LobbySceneUI : MonoBehaviour
 
         if (modeType == EGameModeType.Infinite)
         {
+            _pendingPurchaseSkinIndex = -1;
             UpdateChallengeConfirmPopup();
             _popupManager.ShowPopup(EPopupType.StageConfirm);
             return;
@@ -1029,6 +1283,14 @@ public class LobbySceneUI : MonoBehaviour
     private void OnClickStageConfirmYes()
     {
         _popupManager.HidePopup(EPopupType.StageConfirm);
+
+        if (_pendingPurchaseSkinIndex >= 0)
+        {
+            int targetSkinIndex = _pendingPurchaseSkinIndex;
+            _pendingPurchaseSkinIndex = -1;
+            TryPurchaseSkin(targetSkinIndex);
+            return;
+        }
 
         if (UIManager.Instance != null)
         {
