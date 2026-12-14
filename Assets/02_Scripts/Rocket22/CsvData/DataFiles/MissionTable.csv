@@ -16,7 +16,3 @@ int,MissionType,string,int,int
 14,GetStageJellyCount,스테이지 젤리 {0}개 획득,10,5
 15,GetStageJellyCount,스테이지 젤리 {0}개 획득,30,10
 16,GetStageJellyCount,스테이지 젤리 {0}개 획득,50,15
-17,DontFallClear,낙상 없이 클리어,1,1
-18,GetAllItemInStage,한 스테이지의 모든 아이템 획득,1,1
-19,EnterStageUseSkin,특정 스킨 사용해서 스테이지 입장,1,1
-20,DontTrapClear,함정 한번도 안걸리고 클리어,1,1
