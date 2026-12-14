@@ -39,6 +39,10 @@ public class JellyTrail : MonoBehaviour
 
             for (int i = 0; i < _followers.Count; i++)
             {
+                if (_followers[i] == null)
+                {
+                    continue;
+                }
                 _followers[i].Follow(); //i번째 젤리 위치와 방향.
             }
         }

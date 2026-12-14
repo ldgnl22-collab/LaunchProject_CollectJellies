@@ -32,6 +32,11 @@ public class JellySpawner : MonoBehaviour
             return;
         }
         
+        if (PoolManager.Instance == null || PoolManager.Instance._objectPool == null)
+        {
+            return; // 풀이 정리된 상태(로비 복귀 로딩 중 등)
+        }
+
         JellyManager slime = PoolManager.Instance._objectPool.TakePool();
         if (slime == null)
         {
@@ -45,11 +50,21 @@ public class JellySpawner : MonoBehaviour
     {
         JellyFollower follower = _trail.RemoveLastFollower();
 
-        if (follower == null)
+        if (ReferenceEquals(follower, null))
         {
             _motion.Die();
             return;
             // 없앨 젤리가 없으면 플레이어 사망
+        }
+
+        if (follower == null)
+        {
+            return; // 풀 정리로 이미 파괴된 젤리 → 사망 처리 없이 무시
+        }
+
+        if (PoolManager.Instance == null || PoolManager.Instance._objectPool == null)
+        {
+            return;
         }
 
         JellyManager jelly = follower.GetComponent<JellyManager>();
