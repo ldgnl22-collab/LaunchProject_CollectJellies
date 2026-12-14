@@ -10,7 +10,7 @@ public class PoolManager : MonoBehaviour
     
     [SerializeField] private JellyManager _object;
     [SerializeField] private JellyManager[] _arrSkinPrefabs;
-    [SerializeField] private int _poolSize = 20;
+    [SerializeField] private int _poolSize = 30;
     // public ObjectPool<객체> _객체명;
     public ObjectPool<JellyManager> _objectPool{get; private set;}
     

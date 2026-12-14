@@ -2182,7 +2182,7 @@ MonoBehaviour:
   - {fileID: 8311951338433029465, guid: b11910dfd9852aa42b524cc1e3f84388, type: 3}
   - {fileID: -7178389182788608111, guid: 11fb55c35b2eef54cb1aa79cb6378809, type: 3}
   - {fileID: 7018713851540981010, guid: 04a64503b1e1dca42a0a88d986a18878, type: 3}
-  _poolSize: 20
+  _poolSize: 30
 --- !u!4 &1995028051
 Transform:
   m_ObjectHideFlags: 0
