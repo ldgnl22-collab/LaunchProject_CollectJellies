@@ -120,8 +120,6 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Text[] _arrMissionProgressTxt;
     [SerializeField] private Text[] _arrMissionRewardGoldTxt;
     [SerializeField] private Button[] _arrMissionClaimBtn;
-    [SerializeField] private int _defaultMissionRewardGold;
-    [SerializeField] private int[] _arrMissionRewardById;
 
     [Header("7. Stage Confirm & Notice Popup UI (All Image)")]
     [SerializeField] private Image _confirmPopupBG;
@@ -297,26 +295,7 @@ public class LobbySceneUI : MonoBehaviour
 
     private int GetMissionRewardGold(MissionData data)
     {
-        if (data == null)
-        {
-            return 0;
-        }
-
-        if (_arrMissionRewardById != null && data.Id >= 1 && data.Id <= _arrMissionRewardById.Length)
-        {
-            int configured = _arrMissionRewardById[data.Id - 1];
-            if (configured > 0)
-            {
-                return configured;
-            }
-        }
-
-        if (_defaultMissionRewardGold > 0)
-        {
-            return _defaultMissionRewardGold;
-        }
-
-        return Mathf.Max(0, data.Reward);
+        return data != null ? Mathf.Max(0, data.Reward) : 0;
     }
 
     private string GetMissionClaimedKey(int missionId)
