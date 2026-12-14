@@ -80,19 +80,37 @@ public class SaveLoadManager
     /// <param name="progress"></param>
     public void MissionSaveData(int index, int dataIndex, bool isClear, int progress)
     {
+        if (curData == null)
+        {
+            LoadData();
+        }
+
+        while (curData.ListMissionSaveData.Count <= index)
+        {
+            curData.ListMissionSaveData.Add(new MissionSaveData(curData.ListMissionSaveData.Count + 1, 0, false, 0));
+        }
+
         // 현재 미션 csv 번호 저장
         curData.ListMissionSaveData[index].MissionDataIndex = dataIndex;
 
-        // 해당 미션을 클리어 하지 않았고, 클리어 한 상태라면
-        if (!curData.ListMissionSaveData[index].IsClear && isClear)
-        {
-            // 클리어 저장
-            curData.ListMissionSaveData[index].IsClear = isClear;
-        }
+        // 클리어 여부 저장 (일일 초기화 시 false 반영 포함)
+        curData.ListMissionSaveData[index].IsClear = isClear;
 
         // 현재 진행상황 저장
         curData.ListMissionSaveData[index].CurProgress = progress;
 
+        SaveData(curData);
+    }
+
+    /// <summary> 골드 저장 </summary>
+    public void GoldSaveData(int gold)
+    {
+        if (curData == null)
+        {
+            LoadData();
+        }
+
+        curData.Gold = Mathf.Max(0, gold);
         SaveData(curData);
     }
 
