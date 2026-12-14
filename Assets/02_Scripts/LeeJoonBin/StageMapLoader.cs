@@ -149,6 +149,7 @@ public class StageMapLoader : MonoBehaviour
             _spawnedPlayerObj = existingPlayer.gameObject;
             FixPlayerGroundCheckDistance(_spawnedPlayerObj);
             ApplySelectedSkin(_spawnedPlayerObj);
+            ApplyStageGimmicks(_spawnedPlayerObj);
             return;
         }
 
@@ -186,6 +187,7 @@ public class StageMapLoader : MonoBehaviour
             _spawnedPlayerObj.transform.SetPositionAndRotation(spawnPos, spawnRot);
             FixPlayerGroundCheckDistance(_spawnedPlayerObj);
             ApplySelectedSkin(_spawnedPlayerObj);
+            ApplyStageGimmicks(_spawnedPlayerObj);
             return;
         }
 
@@ -201,6 +203,32 @@ public class StageMapLoader : MonoBehaviour
         // 바닥 감지 거리 보정 (원인 해결)
         FixPlayerGroundCheckDistance(_spawnedPlayerObj);
         ApplySelectedSkin(_spawnedPlayerObj);
+        ApplyStageGimmicks(_spawnedPlayerObj);
+    }
+
+    /// <summary> 스폰된 맵 프리팹의 StageGimmick 설정(좌우 반전 등)을 플레이어에 적용 </summary>
+    private void ApplyStageGimmicks(GameObject playerObj)
+    {
+        if (playerObj == null)
+        {
+            return;
+        }
+
+        bool invertLeftRight = false;
+        if (_spawnedMapObj != null)
+        {
+            StageGimmick gimmick = _spawnedMapObj.GetComponent<StageGimmick>();
+            if (gimmick != null)
+            {
+                invertLeftRight = gimmick.InvertLeftRight;
+            }
+        }
+
+        RotateAction rotateAction = playerObj.GetComponent<RotateAction>();
+        if (rotateAction != null)
+        {
+            rotateAction.SetInverted(invertLeftRight);
+        }
     }
 
     /// <summary> 로비에서 장착한 스킨(색상·표정·머티리얼·액세서리·오라)을 인게임 플레이어와 꼬리 젤리 풀에 적용 </summary>

@@ -21,8 +21,16 @@ public class RotateAction : MonoBehaviour
     private JellyTrail _trail;
     private JumpActionSample _jump;
     private bool _isSwipeInputEnabled = true;
+    private bool _isInverted;
 
     public Quaternion TargetRotation => _targetRotation;
+    public bool IsInverted => _isInverted;
+
+    /// <summary> 좌우 회전 방향 반전 여부 설정 (좌우 반전 맵 기믹용) </summary>
+    public void SetInverted(bool isInverted)
+    {
+        _isInverted = isInverted;
+    }
     
 
     private void Awake() => CacheComponent();
@@ -140,24 +148,26 @@ public class RotateAction : MonoBehaviour
         );
     }
 
-    /// <summary> 왼쪽으로 90도 회전 (모든 조작 모드 공통) </summary>
+    /// <summary> 왼쪽으로 90도 회전 (모든 조작 모드 공통, 반전 맵에서는 반대 회전) </summary>
     public void RotateLeft()
     {
         if (Time.timeScale <= 0f)
         {
             return;
         }
-        _targetRotation *= Quaternion.Euler(0f, 90f, 0f);
+        float angle = _isInverted ? -90f : 90f;
+        _targetRotation *= Quaternion.Euler(0f, angle, 0f);
     }
     
-    /// <summary> 오른쪽으로 90도 회전 (모든 조작 모드 공통) </summary>
+    /// <summary> 오른쪽으로 90도 회전 (모든 조작 모드 공통, 반전 맵에서는 반대 회전) </summary>
     public void RotateRight()
     {
         if (Time.timeScale <= 0f)
         {
             return;
         }
-        _targetRotation *= Quaternion.Euler(0f, -90f, 0f);
+        float angle = _isInverted ? 90f : -90f;
+        _targetRotation *= Quaternion.Euler(0f, angle, 0f);
     }
 
     public void SetTargetRotation(Quaternion rotation)
