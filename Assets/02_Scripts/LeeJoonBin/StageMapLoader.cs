@@ -206,7 +206,7 @@ public class StageMapLoader : MonoBehaviour
         ApplyStageGimmicks(_spawnedPlayerObj);
     }
 
-    /// <summary> 스폰된 맵 프리팹의 StageGimmick 설정(좌우 반전 등)을 플레이어에 적용 </summary>
+    /// <summary> 스폰된 맵 프리팹의 StageGimmick 설정(좌우 반전, 블랙아웃 등)을 플레이어/UI에 적용 </summary>
     private void ApplyStageGimmicks(GameObject playerObj)
     {
         if (playerObj == null)
@@ -214,20 +214,30 @@ public class StageMapLoader : MonoBehaviour
             return;
         }
 
-        bool invertLeftRight = false;
-        if (_spawnedMapObj != null)
-        {
-            StageGimmick gimmick = _spawnedMapObj.GetComponent<StageGimmick>();
-            if (gimmick != null)
-            {
-                invertLeftRight = gimmick.InvertLeftRight;
-            }
-        }
+        StageGimmick gimmick = _spawnedMapObj != null ? _spawnedMapObj.GetComponent<StageGimmick>() : null;
 
         RotateAction rotateAction = playerObj.GetComponent<RotateAction>();
         if (rotateAction != null)
         {
-            rotateAction.SetInverted(invertLeftRight);
+            rotateAction.SetInverted(gimmick != null && gimmick.InvertLeftRight);
+        }
+
+        GameSceneUI gameUI = Object.FindFirstObjectByType<GameSceneUI>(FindObjectsInactive.Include);
+        if (gameUI != null)
+        {
+            if (gimmick != null && gimmick.EnableBlackOut)
+            {
+                gameUI.ConfigureBlackOut(
+                    true,
+                    gimmick.BrightDuration,
+                    gimmick.DarkDuration,
+                    gimmick.FadeDuration,
+                    gimmick.DarkAlpha);
+            }
+            else
+            {
+                gameUI.ConfigureBlackOut(false, 0f, 0f, 0f, 0f);
+            }
         }
     }
 

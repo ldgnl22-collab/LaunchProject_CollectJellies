@@ -110,6 +110,9 @@ public class GameSceneUI : MonoBehaviour
     [Header("Star Fill Settings")]
     [SerializeField] private int _jelliesForThreeStars = 6; // 별 3개(6반칸) 기준 젤리 수 (기본 6개 = 1개당 반칸)
 
+    [Header("6. Stage Gimmick UI")]
+    [SerializeField] private Image _blackOutOverlayImg;
+
     private Transform _playerTransform;
     private Transform _endPointTransform;
     private JumpActionSample _jumpActionSample;
@@ -126,8 +129,16 @@ public class GameSceneUI : MonoBehaviour
     private bool _hasLastPlayerPos = false;
     private float _traveledDistance = 0f;
 
+    private bool _isBlackOutEnabled;
+    private float _blackOutBrightDuration;
+    private float _blackOutDarkDuration;
+    private float _blackOutFadeDuration;
+    private float _blackOutDarkAlpha;
+    private float _blackOutTimer;
+
     public int CurScore => _curScore;
     public int CurJellyCount => _curJellyCount;
+    public bool IsBlackOutEnabled => _isBlackOutEnabled;
 
     private void Awake()
     {
@@ -137,6 +148,7 @@ public class GameSceneUI : MonoBehaviour
         }
 
         BindButtons();
+        SetBlackOutAlpha(0f);
     }
 
     private void Start()
@@ -176,6 +188,8 @@ public class GameSceneUI : MonoBehaviour
             TriggerFailResult();
             return;
         }
+
+        UpdateBlackOutOverlay();
 
         // 챌린지 모드: 수평 이동 거리(m) 누적
         if (!_isGameEnded && _isChallengeMode && _playerTransform != null)
@@ -220,6 +234,84 @@ public class GameSceneUI : MonoBehaviour
     private void OnDestroy()
     {
         UnbindPlayerEvents();
+    }
+
+    /// <summary> 스테이지 블랙아웃(깜빡임) 기믹 설정 </summary>
+    public void ConfigureBlackOut(bool isEnabled, float brightDuration, float darkDuration, float fadeDuration, float darkAlpha)
+    {
+        _isBlackOutEnabled = isEnabled;
+        _blackOutBrightDuration = Mathf.Max(0f, brightDuration);
+        _blackOutDarkDuration = Mathf.Max(0f, darkDuration);
+        _blackOutFadeDuration = Mathf.Max(0f, fadeDuration);
+        _blackOutDarkAlpha = Mathf.Clamp01(darkAlpha);
+        _blackOutTimer = 0f;
+        SetBlackOutAlpha(0f);
+    }
+
+    private void UpdateBlackOutOverlay()
+    {
+        if (!_isBlackOutEnabled || _blackOutOverlayImg == null)
+        {
+            return;
+        }
+
+        if (_isGameEnded || Time.timeScale <= 0f)
+        {
+            SetBlackOutAlpha(0f);
+            return;
+        }
+
+        float totalCycle = _blackOutBrightDuration + _blackOutDarkDuration + (_blackOutFadeDuration * 2f);
+        if (totalCycle <= 0f)
+        {
+            SetBlackOutAlpha(0f);
+            return;
+        }
+
+        _blackOutTimer = (_blackOutTimer + Time.deltaTime) % totalCycle;
+
+        float t = _blackOutTimer;
+        float alpha;
+        if (t < _blackOutBrightDuration)
+        {
+            alpha = 0f;
+        }
+        else if (t < _blackOutBrightDuration + _blackOutFadeDuration)
+        {
+            float progress = (t - _blackOutBrightDuration) / _blackOutFadeDuration;
+            alpha = Mathf.Lerp(0f, _blackOutDarkAlpha, progress);
+        }
+        else if (t < _blackOutBrightDuration + _blackOutFadeDuration + _blackOutDarkDuration)
+        {
+            alpha = _blackOutDarkAlpha;
+        }
+        else
+        {
+            float progress = _blackOutFadeDuration > 0f
+                ? (t - (_blackOutBrightDuration + _blackOutFadeDuration + _blackOutDarkDuration)) / _blackOutFadeDuration
+                : 1f;
+            alpha = Mathf.Lerp(_blackOutDarkAlpha, 0f, progress);
+        }
+
+        SetBlackOutAlpha(alpha);
+    }
+
+    private void SetBlackOutAlpha(float alpha)
+    {
+        if (_blackOutOverlayImg == null)
+        {
+            return;
+        }
+
+        bool shouldBeActive = alpha > 0.001f;
+        if (_blackOutOverlayImg.gameObject.activeSelf != shouldBeActive)
+        {
+            _blackOutOverlayImg.gameObject.SetActive(shouldBeActive);
+        }
+
+        Color c = _blackOutOverlayImg.color;
+        c.a = alpha;
+        _blackOutOverlayImg.color = c;
     }
 
     /// <summary> 씬 내의 플레이어 오브젝트를 검색하여 조작 및 수집 이벤트 바인딩 </summary>
@@ -565,6 +657,7 @@ public class GameSceneUI : MonoBehaviour
 
         _isGameEnded = true;
         Time.timeScale = 0f;
+        SetBlackOutAlpha(0f);
 
         /*
         if (SoundManager.Instance != null)
@@ -635,6 +728,7 @@ public class GameSceneUI : MonoBehaviour
 
         _isGameEnded = true;
         Time.timeScale = 0f;
+        SetBlackOutAlpha(0f);
 
         if (SoundManager.Instance != null)
         {
