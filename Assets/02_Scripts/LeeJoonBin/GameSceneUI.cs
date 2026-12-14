@@ -415,7 +415,7 @@ public class GameSceneUI : MonoBehaviour
         {
             _bgmMuteBtn.onClick.AddListener(() =>
             {
-                // if (SoundManager.Instance != null) SoundManager.Instance.MuteBGM();
+                if (SoundManager.Instance != null) SoundManager.Instance.MuteBGM();
             });
         }
 
@@ -423,7 +423,7 @@ public class GameSceneUI : MonoBehaviour
         {
             _sfxMuteBtn.onClick.AddListener(() =>
             {
-                // if (SoundManager.Instance != null) SoundManager.Instance.MuteSFX();
+                if (SoundManager.Instance != null) SoundManager.Instance.MuteSFX();
             });
         }
 
@@ -432,7 +432,7 @@ public class GameSceneUI : MonoBehaviour
             _bgmSlider.onValueChanged.AddListener(val =>
             {
                 if (_bgmGaugeImg != null) _bgmGaugeImg.fillAmount = val;
-                // if (SoundManager.Instance != null) SoundManager.Instance.BGMVolume(val);
+                if (SoundManager.Instance != null) SoundManager.Instance.BGMVolume(val);
             });
         }
 
@@ -441,7 +441,7 @@ public class GameSceneUI : MonoBehaviour
             _sfxSlider.onValueChanged.AddListener(val =>
             {
                 if (_sfxGaugeImg != null) _sfxGaugeImg.fillAmount = val;
-                // if (SoundManager.Instance != null) SoundManager.Instance.SFXVolume(val);
+                if (SoundManager.Instance != null) SoundManager.Instance.SFXVolume(val);
             });
         }
     }
@@ -636,12 +636,10 @@ public class GameSceneUI : MonoBehaviour
         _isGameEnded = true;
         Time.timeScale = 0f;
 
-        /*
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SFXType.Stage_Failed);
         }
-        */
 
         ApplyStarFillImages(_arrFailStarFillImg, CalculateHalfStepStars());
         RefreshResultTexts();

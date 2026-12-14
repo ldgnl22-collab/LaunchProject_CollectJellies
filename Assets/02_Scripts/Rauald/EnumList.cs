@@ -23,7 +23,7 @@ public enum SFXType
     ItemDrop = 1,
     Stage_Clear = 2,
     Stage_Failed = 3,
-
+    Jump = 4,
 
     Max
 }

@@ -209,8 +209,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   _bgm: {fileID: 2606838697177491016}
   _sfx: {fileID: 3477862288063619145}
-  _arrBGM: []
-  _arrSFX: []
+  _arrBGM:
+  - {fileID: 8300000, guid: 32f5f9123e2dfbd4eb25d95aba03f715, type: 3}
+  - {fileID: 8300000, guid: 32f5f9123e2dfbd4eb25d95aba03f715, type: 3}
+  - {fileID: 8300000, guid: 32f5f9123e2dfbd4eb25d95aba03f715, type: 3}
+  _arrSFX:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 8300000, guid: 881e3f52c86c94f26a60718d35627cd8, type: 3}
+  - {fileID: 8300000, guid: 29bde6326b4c34ad8a12da475f79b50a, type: 3}
 --- !u!1 &6404876293260211981
 GameObject:
   m_ObjectHideFlags: 0
