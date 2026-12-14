@@ -13096,6 +13096,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3434372596558462430}
+  - component: {fileID: 2503871082933132894}
   m_Layer: 0
   m_Name: Flip_Jump_Map_2
   m_TagString: Untagged
@@ -13133,6 +13134,19 @@ Transform:
   - {fileID: 4954284223362867754}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2503871082933132894
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4346440706037837866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7bca5451a23bf14c8a625fdf2b24c89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageGimmick
+  _invertLeftRight: 1
 --- !u!1 &6016656856151378496
 GameObject:
   m_ObjectHideFlags: 0
