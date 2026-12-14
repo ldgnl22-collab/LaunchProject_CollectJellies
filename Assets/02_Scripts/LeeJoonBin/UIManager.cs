@@ -1,4 +1,9 @@
+using System.Collections;
 using UnityEngine;
+#if UNITY_ANDROID && !UNITY_EDITOR
+using Google.Play.AppUpdate;
+using Google.Play.Common;
+#endif
 
 /// <summary> 전체 UI 시스템 및 상태를 관리하는 싱글톤 매니저 </summary>
 public class UIManager : Singleton<UIManager>
@@ -38,6 +43,13 @@ public class UIManager : Singleton<UIManager>
 
         SetSingleton();
         LoadLocalUISettings();
+    }
+
+    private void Start()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        StartCoroutine(CheckForUpdate());
+#endif
     }
 
     private void OnEnable()
@@ -181,4 +193,65 @@ public class UIManager : Singleton<UIManager>
 
         _windowManager.HideLoading();
     }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    private IEnumerator CheckForUpdate()
+    {
+        yield return new WaitForSeconds(0.5f);
+
+        AppUpdateManager appUpdateManager;
+        PlayAsyncOperation<AppUpdateInfo, AppUpdateErrorCode> appUpdateInfoOperation;
+        try
+        {
+            appUpdateManager = new AppUpdateManager();
+            appUpdateInfoOperation = appUpdateManager.GetAppUpdateInfo();
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"[UIManager] 업데이트 매니저 초기화 실패: {ex.Message}");
+            yield break;
+        }
+
+        yield return appUpdateInfoOperation;
+
+        if (appUpdateInfoOperation.IsSuccessful)
+        {
+            AppUpdateInfo appUpdateInfoResult = appUpdateInfoOperation.GetResult();
+
+            if (appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateAvailable)
+            {
+                AppUpdateOptions appUpdateOptions = AppUpdateOptions.ImmediateAppUpdateOptions();
+                AppUpdateRequest startUpdateRequest = appUpdateManager.StartUpdate(appUpdateInfoResult, appUpdateOptions);
+
+                while (!startUpdateRequest.IsDone)
+                {
+                    if (startUpdateRequest.Status == AppUpdateStatus.Downloading)
+                    {
+                        Debug.Log("업데이트 다운로드 진행중");
+                    }
+                    else if (startUpdateRequest.Status == AppUpdateStatus.Downloaded)
+                    {
+                        Debug.Log("다운로드가 완료");
+                    }
+
+                    yield return null;
+                }
+
+                PlayAsyncOperation<VoidResult, AppUpdateErrorCode> result = appUpdateManager.CompleteUpdate();
+                while (!result.IsDone)
+                {
+                    yield return new WaitForEndOfFrame();
+                }
+            }
+            else if (appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateNotAvailable)
+            {
+                Debug.Log("업데이트가 없습니다");
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"[UIManager] 업데이트 확인 실패: {appUpdateInfoOperation.Error}");
+        }
+    }
+#endif
 }
