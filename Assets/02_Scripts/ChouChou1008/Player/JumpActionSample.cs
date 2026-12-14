@@ -78,6 +78,11 @@ public class JumpActionSample : MonoBehaviour
 
         _motion.Jump();
         _trail.RecordJump();
+
+        if (SoundManager.Instance != null)
+        {
+            SoundManager.Instance.PlaySFX(SFXType.Jump);
+        }
     }
 
     private bool CheckGround()

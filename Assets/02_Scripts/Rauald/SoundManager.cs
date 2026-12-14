@@ -15,12 +15,12 @@ public class SoundManager : Singleton<SoundManager>
     [SerializeField] private AudioClip[] _arrSFX;
 
     // BGM 검색
-    private Dictionary<BGMType, AudioClip> _dicBGM;
+    private Dictionary<BGMType, AudioClip> _dicBGM = new Dictionary<BGMType, AudioClip>();
     // SFX 검색
-    private Dictionary<SFXType, AudioClip> _dicSFX;
+    private Dictionary<SFXType, AudioClip> _dicSFX = new Dictionary<SFXType, AudioClip>();
 
     // 현재 BGM
-    private BGMType _curBGM;
+    private BGMType _curBGM = BGMType.None;
 
     // BGM 볼륨
     private float _bgmVolume;
@@ -34,6 +34,18 @@ public class SoundManager : Singleton<SoundManager>
     private void Awake()
     {
         SetSingleton();
+        if (Instance == this)
+        {
+            Init();
+        }
+    }
+
+    private void Start()
+    {
+        if (Instance == this && _dicBGM.ContainsKey(BGMType.Title))
+        {
+            PlayBGM(BGMType.Title);
+        }
     }
 
     // 초기화
@@ -44,15 +56,35 @@ public class SoundManager : Singleton<SoundManager>
         _isMuteBGM = false;
         _isMuteSFX = false;
 
-        // 배경음 dic에 넣기
-        for (int i = 0; i < _arrBGM.Length; i++)
+        _dicBGM.Clear();
+        _dicSFX.Clear();
+
+        if (_bgm != null)
         {
-            _dicBGM.Add((BGMType)i, _arrBGM[i]);
+            _bgm.loop = true;
+        }
+
+        // 배경음 dic에 넣기
+        if (_arrBGM != null)
+        {
+            for (int i = 0; i < _arrBGM.Length; i++)
+            {
+                if (_arrBGM[i] != null)
+                {
+                    _dicBGM[(BGMType)i] = _arrBGM[i];
+                }
+            }
         }
         // 효과음 dic에 넣기
-        for (int i = 0; i < _arrSFX.Length; i++)
+        if (_arrSFX != null)
         {
-            _dicSFX.Add((SFXType)i, _arrSFX[i]);
+            for (int i = 0; i < _arrSFX.Length; i++)
+            {
+                if (_arrSFX[i] != null)
+                {
+                    _dicSFX[(SFXType)i] = _arrSFX[i];
+                }
+            }
         }
     }
 
@@ -68,13 +100,14 @@ public class SoundManager : Singleton<SoundManager>
         AudioClip clip;
         
         // 오디오가 있는지 확인
-        if(_dicBGM.TryGetValue(bgm, out clip))
+        if (_bgm != null && _dicBGM.TryGetValue(bgm, out clip) && clip != null)
         {
             // 있다면 멈추고
             _bgm.Stop();
             // 넣고
             _curBGM = bgm;
             _bgm.clip = clip;
+            _bgm.loop = true;
 
             // 배경음이 뮤트인지 확인
             if (!_isMuteBGM)
@@ -96,7 +129,7 @@ public class SoundManager : Singleton<SoundManager>
     public void BGMVolume(float volume)
     {
         _bgmVolume = volume;
-        _bgm.volume = _bgmVolume;
+        if (_bgm != null) _bgm.volume = _bgmVolume;
     }
 
     /// <summary> 배경음 음소거 (환경설정) </summary>
@@ -104,11 +137,12 @@ public class SoundManager : Singleton<SoundManager>
     {
         // 음소거 ON / OFF
         _isMuteBGM = !_isMuteBGM;
+        if (_bgm == null) return;
         _bgm.mute = _isMuteBGM;
 
         if (_isMuteBGM)
             _bgm.Stop();
-        else
+        else if (_bgm.clip != null)
             _bgm.Play();
     }
 
@@ -117,14 +151,14 @@ public class SoundManager : Singleton<SoundManager>
     public void PlaySFX(SFXType sfx)
     {
         // SFX가 음소거 모드라면 틀지 않는다.
-        if (_isMuteSFX)
+        if (_isMuteSFX || _sfx == null)
             return;
 
         // 실행할 오디오
         AudioClip clip;
 
         // 오디오가 있는지 확인
-        if(_dicSFX.TryGetValue(sfx, out clip))
+        if (_dicSFX.TryGetValue(sfx, out clip) && clip != null)
         {
             // 있다면 넣기
             _sfx.PlayOneShot(clip);
