@@ -221,6 +221,7 @@ public class GameManager : Singleton<GameManager>
         // 날짜 바뀐거 알려주기.
         IsResetTriggered = true;
 
+        PlayerPrefs.DeleteKey(LastCheckTimeKey);
         // 날짜가 바뀌었으니 현재 바뀐 날짜 시간 기록
         SaveCurrentTime(currentUtcTime);
     }
