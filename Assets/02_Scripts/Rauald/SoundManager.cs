@@ -4,6 +4,11 @@ using UnityEngine;
 
 public class SoundManager : Singleton<SoundManager>
 {
+    private const string BGM_VOLUME_KEY = "Sound_BgmVolume";
+    private const string SFX_VOLUME_KEY = "Sound_SfxVolume";
+    private const string BGM_MUTE_KEY = "Sound_BgmMute";
+    private const string SFX_MUTE_KEY = "Sound_SfxMute";
+
     // BGM 오디오 소스
     [SerializeField] private AudioSource _bgm;
     // SFX 오디오 소스 풀링용
@@ -31,6 +36,13 @@ public class SoundManager : Singleton<SoundManager>
     private bool _isMuteBGM;
     private bool _isMuteSFX;
 
+    public float CurrentBgmVolume => _bgmVolume;
+    public float CurrentSfxVolume => _sfxVolume;
+    public bool IsMuteBGM => _isMuteBGM;
+    public bool IsMuteSFX => _isMuteSFX;
+
+    public event System.Action OnSoundStateChanged;
+
     private void Awake()
     {
         SetSingleton();
@@ -51,10 +63,11 @@ public class SoundManager : Singleton<SoundManager>
     // 초기화
     public void Init()
     {
-        // 현재 로컬 저장x
-        // 로컬 저장을 만들면 뮤트 불러오기
-        _isMuteBGM = false;
-        _isMuteSFX = false;
+        // 로컬 저장된 볼륨 및 음소거 상태 불러오기
+        _bgmVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BGM_VOLUME_KEY, 1f));
+        _sfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SFX_VOLUME_KEY, 1f));
+        _isMuteBGM = PlayerPrefs.GetInt(BGM_MUTE_KEY, 0) == 1;
+        _isMuteSFX = PlayerPrefs.GetInt(SFX_MUTE_KEY, 0) == 1;
 
         _dicBGM.Clear();
         _dicSFX.Clear();
@@ -62,6 +75,14 @@ public class SoundManager : Singleton<SoundManager>
         if (_bgm != null)
         {
             _bgm.loop = true;
+            _bgm.volume = _bgmVolume;
+            _bgm.mute = _isMuteBGM;
+        }
+
+        if (_sfx != null)
+        {
+            _sfx.volume = _sfxVolume;
+            _sfx.mute = _isMuteSFX;
         }
 
         // 배경음 dic에 넣기
@@ -128,8 +149,26 @@ public class SoundManager : Singleton<SoundManager>
     /// <param name="volume"> 볼륨 </param>
     public void BGMVolume(float volume)
     {
-        _bgmVolume = volume;
-        if (_bgm != null) _bgm.volume = _bgmVolume;
+        _bgmVolume = Mathf.Clamp01(volume);
+        if (_bgmVolume > 0.001f && _isMuteBGM)
+        {
+            _isMuteBGM = false;
+            PlayerPrefs.SetInt(BGM_MUTE_KEY, 0);
+        }
+
+        if (_bgm != null)
+        {
+            _bgm.volume = _bgmVolume;
+            _bgm.mute = _isMuteBGM;
+            if (!_isMuteBGM && _bgm.clip != null && !_bgm.isPlaying)
+            {
+                _bgm.Play();
+            }
+        }
+
+        PlayerPrefs.SetFloat(BGM_VOLUME_KEY, _bgmVolume);
+        PlayerPrefs.Save();
+        OnSoundStateChanged?.Invoke();
     }
 
     /// <summary> 배경음 음소거 (환경설정) </summary>
@@ -137,13 +176,19 @@ public class SoundManager : Singleton<SoundManager>
     {
         // 음소거 ON / OFF
         _isMuteBGM = !_isMuteBGM;
-        if (_bgm == null) return;
-        _bgm.mute = _isMuteBGM;
+        PlayerPrefs.SetInt(BGM_MUTE_KEY, _isMuteBGM ? 1 : 0);
+        PlayerPrefs.Save();
 
-        if (_isMuteBGM)
-            _bgm.Stop();
-        else if (_bgm.clip != null)
-            _bgm.Play();
+        if (_bgm != null)
+        {
+            _bgm.mute = _isMuteBGM;
+            if (!_isMuteBGM && _bgm.clip != null && !_bgm.isPlaying)
+            {
+                _bgm.Play();
+            }
+        }
+
+        OnSoundStateChanged?.Invoke();
     }
 
     /// <summary> 효과음 플레이 </summary>
@@ -175,14 +220,36 @@ public class SoundManager : Singleton<SoundManager>
     /// <param name="volume"> 볼륨 </param>
     public void SFXVolume(float volume)
     {
-        _sfxVolume = volume;
-        _sfx.volume = _sfxVolume;
+        _sfxVolume = Mathf.Clamp01(volume);
+        if (_sfxVolume > 0.001f && _isMuteSFX)
+        {
+            _isMuteSFX = false;
+            PlayerPrefs.SetInt(SFX_MUTE_KEY, 0);
+        }
+
+        if (_sfx != null)
+        {
+            _sfx.volume = _sfxVolume;
+            _sfx.mute = _isMuteSFX;
+        }
+
+        PlayerPrefs.SetFloat(SFX_VOLUME_KEY, _sfxVolume);
+        PlayerPrefs.Save();
+        OnSoundStateChanged?.Invoke();
     }
 
     /// <summary> 효과음 음소거 (환경설정) </summary>
     public void MuteSFX()
     {
         _isMuteSFX = !_isMuteSFX;
-        _sfx.mute = _isMuteSFX;
+        PlayerPrefs.SetInt(SFX_MUTE_KEY, _isMuteSFX ? 1 : 0);
+        PlayerPrefs.Save();
+
+        if (_sfx != null)
+        {
+            _sfx.mute = _isMuteSFX;
+        }
+
+        OnSoundStateChanged?.Invoke();
     }
 }
