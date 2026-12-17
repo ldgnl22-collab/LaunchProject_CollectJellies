@@ -747,40 +747,6 @@ public class LobbySceneUI : MonoBehaviour
         {
             _noticeOkBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Notice));
         }
-
-        if (_bgmMuteBtn != null)
-        {
-            _bgmMuteBtn.onClick.AddListener(() =>
-            {
-                if (SoundManager.Instance != null) SoundManager.Instance.MuteBGM();
-            });
-        }
-
-        if (_sfxMuteBtn != null)
-        {
-            _sfxMuteBtn.onClick.AddListener(() =>
-            {
-                if (SoundManager.Instance != null) SoundManager.Instance.MuteSFX();
-            });
-        }
-
-        if (_bgmSlider != null)
-        {
-            _bgmSlider.onValueChanged.AddListener(val =>
-            {
-                if (_bgmGaugeImg != null) _bgmGaugeImg.fillAmount = val;
-                if (SoundManager.Instance != null) SoundManager.Instance.BGMVolume(val);
-            });
-        }
-
-        if (_sfxSlider != null)
-        {
-            _sfxSlider.onValueChanged.AddListener(val =>
-            {
-                if (_sfxGaugeImg != null) _sfxGaugeImg.fillAmount = val;
-                if (SoundManager.Instance != null) SoundManager.Instance.SFXVolume(val);
-            });
-        }
     }
 
     private void OnClickControlOption(EControlType controlType)

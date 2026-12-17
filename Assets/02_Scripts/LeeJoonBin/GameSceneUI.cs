@@ -501,41 +501,6 @@ public class GameSceneUI : MonoBehaviour
 
         if (_failRetryBtn != null) _failRetryBtn.onClick.AddListener(RestartStage);
         if (_failMainBtn != null) _failMainBtn.onClick.AddListener(GoToLobby);
-
-        // 5. 사운드 볼륨 제어 바인딩
-        if (_bgmMuteBtn != null)
-        {
-            _bgmMuteBtn.onClick.AddListener(() =>
-            {
-                if (SoundManager.Instance != null) SoundManager.Instance.MuteBGM();
-            });
-        }
-
-        if (_sfxMuteBtn != null)
-        {
-            _sfxMuteBtn.onClick.AddListener(() =>
-            {
-                if (SoundManager.Instance != null) SoundManager.Instance.MuteSFX();
-            });
-        }
-
-        if (_bgmSlider != null)
-        {
-            _bgmSlider.onValueChanged.AddListener(val =>
-            {
-                if (_bgmGaugeImg != null) _bgmGaugeImg.fillAmount = val;
-                if (SoundManager.Instance != null) SoundManager.Instance.BGMVolume(val);
-            });
-        }
-
-        if (_sfxSlider != null)
-        {
-            _sfxSlider.onValueChanged.AddListener(val =>
-            {
-                if (_sfxGaugeImg != null) _sfxGaugeImg.fillAmount = val;
-                if (SoundManager.Instance != null) SoundManager.Instance.SFXVolume(val);
-            });
-        }
     }
 
     /// <summary> 좌회전 (RotateAction 단일 관리자로 위임) </summary>
