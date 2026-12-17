@@ -68,6 +68,7 @@ SpriteAtlas:
     - b5366e5487069894aa6814352079364b: 21300000
     - 40ce25d4868af7b46af25969103ad8ad: 21300000
     - 8d8158d4d9e14a44490ac1b16627a482: 21300000
+    - 9c4a4ff4f5dcd0545821c2394df20293: 21300000
     - 6f8e2f157e3380742a4f705ca6d69d4a: 21300000
     - 4c9dd1358cd5e944c869aca1dba7ddb5: 21300000
     - c225fc5534286aa4fba74acad2d93af7: 21300000
@@ -118,6 +119,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: b5366e5487069894aa6814352079364b, type: 3}
   - {fileID: 21300000, guid: 40ce25d4868af7b46af25969103ad8ad, type: 3}
   - {fileID: 21300000, guid: 8d8158d4d9e14a44490ac1b16627a482, type: 3}
+  - {fileID: 21300000, guid: 9c4a4ff4f5dcd0545821c2394df20293, type: 3}
   - {fileID: 21300000, guid: 6f8e2f157e3380742a4f705ca6d69d4a, type: 3}
   - {fileID: 21300000, guid: 4c9dd1358cd5e944c869aca1dba7ddb5, type: 3}
   - {fileID: 21300000, guid: c225fc5534286aa4fba74acad2d93af7, type: 3}
@@ -167,6 +169,7 @@ SpriteAtlas:
   - Plaque_Ornate
   - Btn_Circle_Music
   - Gauge_Fill
+  - Btn_Circle_Speaker_Mute
   - Castle_Island
   - Frame_Card
   - Gauge_Track
