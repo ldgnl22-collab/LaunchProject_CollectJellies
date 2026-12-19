@@ -1,5 +1,6 @@
 using GravityCollect;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -10,13 +11,11 @@ public class JumpActionSample : MonoBehaviour
     
     [Header("Jump Setting")]
     [SerializeField] private float _jumpHeight = 1.7f;           // 실제로 뜨는 높이 (m)
-    [SerializeField] private LayerMask _groundLayer;
-    [SerializeField] private float _groundCheckDistance = 0.7f;
-    
+
     private Rigidbody _rigidbody;
-    private Collider _collider;
     private SlimeMotion _motion;
     private JellyTrail _trail;
+    private FootChecker _footChecker;
     private float _jumpTimer;
     
     public bool IsGrounded { get; private set; }
@@ -87,16 +86,16 @@ public class JumpActionSample : MonoBehaviour
 
     private bool CheckGround()
     {
-        Vector3 origin = _collider.bounds.center;
-        Debug.DrawRay(origin, -transform.up, Color.red);
-        return Physics.Raycast(origin, -transform.up, _groundCheckDistance, _groundLayer);
+        _footChecker.Check();
+        return _footChecker.IsGrounded;
+        // 발밑 박스(FootChecker)로 바닥 판정
     }
 
     private void CacheComponent()
     {
         _rigidbody = GetComponent<Rigidbody>();
-        _collider = GetComponent<Collider>();
         _motion = GetComponent<SlimeMotion>();
         _trail = GetComponent<JellyTrail>();
+        _footChecker = GetComponent<FootChecker>();
     }
 }

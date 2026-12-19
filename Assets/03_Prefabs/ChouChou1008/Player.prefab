@@ -524,6 +524,9 @@ PrefabInstance:
       addedObject: {fileID: 662338417604564190}
     - targetCorrespondingSourceObject: {fileID: 8007279076901010222, guid: 59c024759749633469cbbe7a9de11a5e, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1877927633086927714}
+    - targetCorrespondingSourceObject: {fileID: 8007279076901010222, guid: 59c024759749633469cbbe7a9de11a5e, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 4063768336374398904}
     - targetCorrespondingSourceObject: {fileID: 8007279076901010222, guid: 59c024759749633469cbbe7a9de11a5e, type: 3}
       insertIndex: -1
@@ -672,6 +675,28 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   _groundCheckDistance: 1.1
+--- !u!114 &1877927633086927714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3739417610299174057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d5ab0ef6df389c4c80eea424d18fc13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FootChecker
+  _boxOffset: {x: 0, y: -0.1, z: 0}
+  _boxSize: {x: 0.25, y: 0.15, z: 0.25}
+  _stepableLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  _groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  <IsGrounded>k__BackingField: 0
+  <IsSteped>k__BackingField: 0
 --- !u!54 &4063768336374398904
 Rigidbody:
   m_ObjectHideFlags: 0
