@@ -30,7 +30,7 @@ public class JellyCollector : MonoBehaviour
             return;
         }
 
-        CheckItem();
+        //CheckItem();
         CheckFall();
     }
 
@@ -41,13 +41,20 @@ public class JellyCollector : MonoBehaviour
             return;
         }
 
+        if ((_layerMask.value & (1 << other.gameObject.layer)) != 0)
+        {
+            Destroy(other.gameObject);
+            OnCollected?.Invoke();
+            return;
+        }
+
         if (other.gameObject.layer == LayerMask.NameToLayer("Trap"))
         {
             OnReturn?.Invoke();
         }
     }
 
-    private void CheckItem()
+    /*private void CheckItem()
     {
         Ray ray = new Ray(transform.position + transform.up * 0.5f, transform.forward);
         if (Physics.Raycast(ray, out RaycastHit hit, _checkDistance, _layerMask))
@@ -55,7 +62,7 @@ public class JellyCollector : MonoBehaviour
             Destroy(hit.transform.gameObject);
             OnCollected?.Invoke();
         }
-    }
+    }*/
 
     private void CheckFall()
     {
