@@ -125,7 +125,7 @@ public class PlayerMove : MonoBehaviour
         _playerRigidbody.linearVelocity = Vector3.zero;
         Quaternion rotation = _rotateAction.TargetRotation * Quaternion.Euler(-90f, 0f, 0f);
         _rotateAction.SetTargetRotation(rotation); 
-       // Physics.gravity = rotation * Vector3.down * _gravity; //플레이어 기준 아래로 중력 적용
+   
     }
 
     private void WallDownCling()
@@ -134,7 +134,7 @@ public class PlayerMove : MonoBehaviour
         _playerRigidbody.linearVelocity = Vector3.zero;
         Quaternion rotation = _rotateAction.TargetRotation * Quaternion.Euler(90f, 0f, 0f);
         _rotateAction.SetTargetRotation(rotation);
-        //Physics.gravity = rotation * Vector3.down * _gravity;
+    
     }
 
     private void WallUpExit()
@@ -143,7 +143,7 @@ public class PlayerMove : MonoBehaviour
         _playerRigidbody.linearVelocity = Vector3.zero;
         Quaternion rotation = _rotateAction.TargetRotation * Quaternion.Euler(-90f, 0f, 0f);
         _rotateAction.SetTargetRotation(rotation);
-        //Physics.gravity = rotation * Vector3.down * _gravity;
+    
     }
 
     private void WallDownExit()
@@ -152,7 +152,7 @@ public class PlayerMove : MonoBehaviour
         _playerRigidbody.linearVelocity = Vector3.zero;
         Quaternion rotation = _rotateAction.TargetRotation * Quaternion.Euler(90f, 0f, 0f);
         _rotateAction.SetTargetRotation(rotation);
-        //Physics.gravity = rotation * Vector3.down * _gravity;
+     
     }
 
     private void OtherExit()
@@ -161,7 +161,7 @@ public class PlayerMove : MonoBehaviour
         _playerRigidbody.linearVelocity = Vector3.zero;
         Quaternion rotation = _rotateAction.TargetRotation * Quaternion.Euler(90f, 0f, 0f);
         _rotateAction.SetTargetRotation(rotation);
-        //Physics.gravity = rotation * Vector3.down * _gravity;
+   
     }
 
    
