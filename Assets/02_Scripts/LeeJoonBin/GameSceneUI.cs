@@ -11,13 +11,8 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private PopupManager _popupManager;
 
     [Header("1. InGame HUD UI")]
-    [SerializeField] private Image _scoreBG;
-    [SerializeField] private Image _scoreStarImg;
-    [SerializeField] private Image _scoreValueImg;
     [SerializeField] private Text _scoreValueTxt;
-    [SerializeField] private Image _stageInfoImg;
     [SerializeField] private Text _stageInfoTxt;
-    [SerializeField] private Image _pauseBtnImg;
     [SerializeField] private Button _pauseBtn;
 
     [Header("2. Control Type UI Groups")]
@@ -27,79 +22,38 @@ public class GameSceneUI : MonoBehaviour
     [SerializeField] private Button _touchRightBtn;
 
     [SerializeField] private GameObject _controlType2GroupObj;
-    [SerializeField] private Image _leftMoveBtnImg;
     [SerializeField] private Button _leftMoveBtn;
-    [SerializeField] private Image _jumpBtnImg;
     [SerializeField] private Button _jumpBtn;
-    [SerializeField] private Image _rightMoveBtnImg;
     [SerializeField] private Button _rightMoveBtn;
 
     [SerializeField] private GameObject _controlType3GroupObj;
 
     [Header("3. Clear Result Popup UI")]
-    [SerializeField] private Image _clearResultBG;
     [SerializeField] private Image[] _arrClearStarImg;
     [SerializeField] private Image[] _arrClearStarFillImg;
     [SerializeField] private Sprite _starGoldSprite;
     [SerializeField] private Sprite _starEmptySprite;
-    [SerializeField] private Image _clearScoreBG;
-    [SerializeField] private Image _clearScoreImg;
     [SerializeField] private Text _clearScoreTxt;
-    [SerializeField] private Image _clearJellyBG;
-    [SerializeField] private Image _clearJellyIconImg;
-    [SerializeField] private Image _clearJellyCntImg;
     [SerializeField] private Text _clearJellyCntTxt;
-    [SerializeField] private Image _clearRetryBG;
     [SerializeField] private Button _clearRetryBtn;
-    [SerializeField] private Image _clearRetryLabelImg;
-    [SerializeField] private Image _clearNextBG;
     [SerializeField] private Button _clearNextBtn;
-    [SerializeField] private Image _clearNextLabelImg;
-    [SerializeField] private Image _clearMainBG;
     [SerializeField] private Button _clearMainBtn;
-    [SerializeField] private Image _clearMainLabelImg;
 
     [Header("4. Fail Result Popup UI")]
-    [SerializeField] private Image _failResultBG;
-    [SerializeField] private Image _failTitleImg;
-    [SerializeField] private Image _failScoreBG;
-    [SerializeField] private Image _failScoreImg;
     [SerializeField] private Text _failScoreTxt;
     [SerializeField] private Image[] _arrFailStarFillImg;
-    [SerializeField] private Image _failJellyBG;
-    [SerializeField] private Image _failJellyIconImg;
-    [SerializeField] private Image _failJellyCntImg;
     [SerializeField] private Text _failJellyCntTxt;
-    [SerializeField] private Image _failRetryBG;
     [SerializeField] private Button _failRetryBtn;
-    [SerializeField] private Image _failRetryLabelImg;
-    [SerializeField] private Image _failMainBG;
     [SerializeField] private Button _failMainBtn;
-    [SerializeField] private Image _failMainLabelImg;
 
-    [Header("5. InGame Setting Popup UI (800x820, All Image)")]
-    [SerializeField] private Image _settingPopupBG;
-    [SerializeField] private Image _settingTitleImg;
-    [SerializeField] private Image _settingCloseBtnImg;
+    [Header("5. InGame Setting Popup UI (800x820)")]
     [SerializeField] private Button _settingCloseBtn;
-    [SerializeField] private Image _bgmIconImg;
     [SerializeField] private Button _bgmMuteBtn;
-    [SerializeField] private Image _bgmGaugeBG;
-    [SerializeField] private Image _bgmGaugeImg;
     [SerializeField] private Slider _bgmSlider;
-    [SerializeField] private Image _bgmHandleImg;
-    [SerializeField] private Image _sfxIconImg;
     [SerializeField] private Button _sfxMuteBtn;
-    [SerializeField] private Image _sfxGaugeBG;
-    [SerializeField] private Image _sfxGaugeImg;
     [SerializeField] private Slider _sfxSlider;
-    [SerializeField] private Image _sfxHandleImg;
-    [SerializeField] private Image _resumeBtnBG;
     [SerializeField] private Button _resumeBtn;
-    [SerializeField] private Image _resumeLabelImg;
-    [SerializeField] private Image _mainBtnBG;
     [SerializeField] private Button _mainBtn;
-    [SerializeField] private Image _mainLabelImg;
     [SerializeField] private Button[] _arrSettingControlBtn;
     [SerializeField] private Sprite _settingCtrlSelectedSprite;
     [SerializeField] private Sprite _settingCtrlNormalSprite;

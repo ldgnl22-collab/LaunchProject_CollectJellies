@@ -9,12 +9,8 @@ public class TitleSceneUI : MonoBehaviour
     [SerializeField] private WindowManager _windowManager;
     [SerializeField] private PopupManager _popupManager;
 
-    [Header("Title Window UI (All Image)")]
-    [SerializeField] private Image _titleBG;
-    [SerializeField] private Image _titleLogoImg;
-    [SerializeField] private Image _gameStartBG;
+    [Header("Title Window UI")]
     [SerializeField] private Button _gameStartBtn;
-    [SerializeField] private Image _gameStartLabelImg;
 
     private void Awake()
     {
