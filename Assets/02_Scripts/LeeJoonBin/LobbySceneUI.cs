@@ -12,107 +12,64 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private LobbyJellyShowcase _jellyShowcase;
 
     [Header("1. Control Select Window UI")]
-    [SerializeField] private Image _controlSelectBG;
-    [SerializeField] private Image _controlTitleImg;
-    [SerializeField] private Image[] _arrControlBtnImg;
     [SerializeField] private Button[] _arrControlBtn;
-    [SerializeField] private Image[] _arrControlLabelImg;
     [SerializeField] private Image _controlPreviewImg;
     [SerializeField] private Sprite[] _arrControlPreviewSprite;
     [SerializeField] private Sprite _controlTabSelectedSprite;
     [SerializeField] private Sprite _controlTabNormalSprite;
     [SerializeField] private Image _controlPreviewDiagramImg;
     [SerializeField] private Text _controlDescTxt;
-    [SerializeField] private Image _confirmBtnBG;
     [SerializeField] private Button _confirmBtn;
-    [SerializeField] private Image _confirmLabelImg;
 
     [Header("2. Lobby Window UI (Gold uses Text)")]
-    [SerializeField] private Image _lobbyBG;
-    [SerializeField] private Image _goldBG;
-    [SerializeField] private Image _goldIconImg;
     [SerializeField] private Text _goldTxt;
-    [SerializeField] private Image _lobbySettingBtnImg;
     [SerializeField] private Button _lobbySettingBtn;
-    [SerializeField] private Image _skinBtnImg;
     [SerializeField] private Button _skinBtn;
-    [SerializeField] private Image _stageBtnImg;
     [SerializeField] private Button _stageBtn;
-    [SerializeField] private Image _missionBtnImg;
     [SerializeField] private Button _missionBtn;
 
     [Header("3. Skin Window UI")]
-    [SerializeField] private Image _skinBG;
-    [SerializeField] private Image _skinTitleImg;
-    [SerializeField] private Image _skinSettingBtnImg;
     [SerializeField] private Button _skinSettingBtn;
-    [SerializeField] private Image _skinBackBtnImg;
     [SerializeField] private Button _skinBackBtn;
     [SerializeField] private ScrollRect _skinScroll;
-    [SerializeField] private Image[] _arrSkinSlotBG;
     [SerializeField] private Button[] _arrSkinSlotBtn;
     [SerializeField] private Image[] _arrSkinLockImg;
     [SerializeField] private Image _skinPreviewBG;
-    [SerializeField] private Image _skinPreviewImg;
     [SerializeField] private Sprite _skinSlotNormalSprite;
     [SerializeField] private Sprite _skinSlotSelectedSprite;
     [SerializeField] private Text _skinGoldTxt;
     [SerializeField] private int[] _arrSkinPrices;
 
     [Header("4. Stage Window UI")]
-    [SerializeField] private Image _stageBG;
-    [SerializeField] private Image _stageTitleImg;
-    [SerializeField] private Image _stageSettingBtnImg;
     [SerializeField] private Button _stageSettingBtn;
-    [SerializeField] private Image _stageBackBtnImg;
     [SerializeField] private Button _stageBackBtn;
 
     [Header("Mode Selection (Normal vs Infinite)")]
     [SerializeField] private Image _normalModeBtnImg;
     [SerializeField] private Button _normalModeBtn;
-    [SerializeField] private Image _normalModeLabelImg;
     [SerializeField] private Image _infiniteModeBtnImg;
     [SerializeField] private Button _infiniteModeBtn;
-    [SerializeField] private Image _infiniteModeLabelImg;
 
     [SerializeField] private ScrollRect _stageScroll;
     [SerializeField] private LayoutElement[] _arrStageLayout;
-    [SerializeField] private Image[] _arrStageItemImg;
     [SerializeField] private Button[] _arrStageItemBtn;
     [SerializeField] private Image[] _arrStageLockImg;
-    [SerializeField] private Image _stageStartBtnBG;
     [SerializeField] private Button _stageStartBtn;
-    [SerializeField] private Image _stageStartLabelImg;
     [SerializeField] private Sprite _stageStarGoldSprite;
     [SerializeField] private Sprite _stageStarEmptySprite;
 
     [Header("5. Setting Popup UI")]
-    [SerializeField] private Image _settingPopupBG;
-    [SerializeField] private Image _settingTitleImg;
-    [SerializeField] private Image _settingCloseBtnImg;
     [SerializeField] private Button _settingCloseBtn;
-    [SerializeField] private Image _bgmIconImg;
     [SerializeField] private Button _bgmMuteBtn;
-    [SerializeField] private Image _bgmGaugeBG;
-    [SerializeField] private Image _bgmGaugeImg;
     [SerializeField] private Slider _bgmSlider;
-    [SerializeField] private Image _bgmHandleImg;
-    [SerializeField] private Image _sfxIconImg;
     [SerializeField] private Button _sfxMuteBtn;
-    [SerializeField] private Image _sfxGaugeBG;
-    [SerializeField] private Image _sfxGaugeImg;
     [SerializeField] private Slider _sfxSlider;
-    [SerializeField] private Image _sfxHandleImg;
-    [SerializeField] private Image _controlChangeBtnImg;
     [SerializeField] private Button _controlChangeBtn;
     [SerializeField] private Text _settingCurControlTxt;
     [SerializeField] private Button _privacyPolicyBtn;
     [SerializeField] private string _privacyPolicyUrl = "";
 
     [Header("6. Mission Popup UI (Mission & Gold use Text)")]
-    [SerializeField] private Image _missionPopupBG;
-    [SerializeField] private Image _missionTitleImg;
-    [SerializeField] private Image _missionCloseBtnImg;
     [SerializeField] private Button _missionCloseBtn;
     [SerializeField] private Image[] _arrMissionSlotBG;
     [SerializeField] private Image[] _arrMissionProgressFillImg;
@@ -121,19 +78,14 @@ public class LobbySceneUI : MonoBehaviour
     [SerializeField] private Text[] _arrMissionRewardGoldTxt;
     [SerializeField] private Button[] _arrMissionClaimBtn;
 
-    [Header("7. Stage Confirm & Notice Popup UI (All Image)")]
+    [Header("7. Stage Confirm & Notice Popup UI")]
     [SerializeField] private Image _confirmPopupBG;
-    [SerializeField] private Image _confirmMsgImg;
     [SerializeField] private Text _confirmStageTitleTxt;
     [SerializeField] private Text _confirmStageDescTxt;
-    [SerializeField] private Image _yesBtnImg;
     [SerializeField] private Button _yesBtn;
-    [SerializeField] private Image _noBtnImg;
     [SerializeField] private Button _noBtn;
     [SerializeField] private Image _noticePopupBG;
-    [SerializeField] private Image _noticeMsgImg;
     [SerializeField] private Text _noticeMsgTxt;
-    [SerializeField] private Image _noticeOkBtnImg;
     [SerializeField] private Button _noticeOkBtn;
 
     private EControlType _ePendingControlType = EControlType.TouchThreeSplit;
