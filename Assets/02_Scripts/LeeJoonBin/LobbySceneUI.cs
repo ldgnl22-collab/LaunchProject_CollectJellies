@@ -6,9 +6,6 @@ using UnityEngine.UI;
 /// <summary> 로비 씬(01_Lobby) 전체 Window 및 PopUp UI 컨트롤러 </summary>
 public class LobbySceneUI : MonoBehaviour
 {
-    [Header("Managers")]
-    [SerializeField] private WindowManager _windowManager;
-    [SerializeField] private PopupManager _popupManager;
     [SerializeField] private LobbyJellyShowcase _jellyShowcase;
 
     [Header("1. Control Select Window UI")]
@@ -133,26 +130,21 @@ public class LobbySceneUI : MonoBehaviour
 
     private void Awake()
     {
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.RegisterSceneManagers(_windowManager, _popupManager);
-        }
-
         BindButtons();
     }
 
     private void Start()
     {
-        if (_popupManager != null)
+        if (PopupManager.Instance != null)
         {
-            _popupManager.HideAllPopups();
+            PopupManager.Instance.HideAllPopups();
         }
 
         bool isControlInit = UIManager.Instance != null && UIManager.Instance.IsControlInitialized();
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.HideLoading();
-            _windowManager.ShowWindow(isControlInit ? EWindowType.Lobby : EWindowType.ControlSelect);
+            WindowManager.Instance.HideLoading();
+            WindowManager.Instance.ShowWindow(isControlInit ? EWindowType.Lobby : EWindowType.ControlSelect);
         }
 
         LoadGameData();
@@ -567,32 +559,32 @@ public class LobbySceneUI : MonoBehaviour
         if (_lobbySettingBtn != null) _lobbySettingBtn.onClick.AddListener(OpenSettingPopup);
         if (_skinSettingBtn != null) _skinSettingBtn.onClick.AddListener(OpenSettingPopup);
         if (_stageSettingBtn != null) _stageSettingBtn.onClick.AddListener(OpenSettingPopup);
-        if (_settingCloseBtn != null) _settingCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Setting));
+        if (_settingCloseBtn != null) _settingCloseBtn.onClick.AddListener(() => PopupManager.Instance.HidePopup(EPopupType.Setting));
 
         if (_skinBtn != null) _skinBtn.onClick.AddListener(() =>
         {
-            _windowManager.ShowWindow(EWindowType.Skin);
+            WindowManager.Instance.ShowWindow(EWindowType.Skin);
             EnsureJellyShowcase();
             if (_jellyShowcase != null) _jellyShowcase.SetViewMode(true);
             UpdateGoldText(GetCurrentGold());
             RefreshSkinSlots();
             ApplySelectedSkinVisual(GetSavedSkinIndex(), false);
         });
-        if (_stageBtn != null) _stageBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Stage));
+        if (_stageBtn != null) _stageBtn.onClick.AddListener(() => WindowManager.Instance.ShowWindow(EWindowType.Stage));
         if (_missionBtn != null) _missionBtn.onClick.AddListener(() =>
         {
             RefreshMissionUI();
-            _popupManager.ShowPopup(EPopupType.Mission);
+            PopupManager.Instance.ShowPopup(EPopupType.Mission);
         });
-        if (_missionCloseBtn != null) _missionCloseBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Mission));
+        if (_missionCloseBtn != null) _missionCloseBtn.onClick.AddListener(() => PopupManager.Instance.HidePopup(EPopupType.Mission));
 
         if (_skinBackBtn != null) _skinBackBtn.onClick.AddListener(() =>
         {
-            _windowManager.ShowWindow(EWindowType.Lobby);
+            WindowManager.Instance.ShowWindow(EWindowType.Lobby);
             EnsureJellyShowcase();
             if (_jellyShowcase != null) _jellyShowcase.SetViewMode(false);
         });
-        if (_stageBackBtn != null) _stageBackBtn.onClick.AddListener(() => _windowManager.ShowWindow(EWindowType.Lobby));
+        if (_stageBackBtn != null) _stageBackBtn.onClick.AddListener(() => WindowManager.Instance.ShowWindow(EWindowType.Lobby));
 
         // 모드 선택 버튼 바인딩 (일반 모드 vs 무한 모드)
         if (_normalModeBtn != null)
@@ -609,13 +601,13 @@ public class LobbySceneUI : MonoBehaviour
         {
             _controlChangeBtn.onClick.AddListener(() =>
             {
-                _popupManager.HidePopup(EPopupType.Setting);
+                PopupManager.Instance.HidePopup(EPopupType.Setting);
                 if (UIManager.Instance != null)
                 {
                     _ePendingControlType = UIManager.Instance.ECurControlType;
                 }
                 RefreshControlSelectVisuals(_ePendingControlType);
-                _windowManager.ShowWindow(EWindowType.ControlSelect);
+                WindowManager.Instance.ShowWindow(EWindowType.ControlSelect);
             });
         }
 
@@ -666,7 +658,7 @@ public class LobbySceneUI : MonoBehaviour
             {
                 _pendingPurchaseSkinIndex = -1;
                 UpdateStageConfirmPopup(_selectedStageIndex);
-                _popupManager.ShowPopup(EPopupType.StageConfirm);
+                PopupManager.Instance.ShowPopup(EPopupType.StageConfirm);
             });
         }
 
@@ -679,7 +671,7 @@ public class LobbySceneUI : MonoBehaviour
         {
             _noBtn.onClick.AddListener(() =>
             {
-                _popupManager.HidePopup(EPopupType.StageConfirm);
+                PopupManager.Instance.HidePopup(EPopupType.StageConfirm);
                 if (_pendingPurchaseSkinIndex >= 0)
                 {
                     _pendingPurchaseSkinIndex = -1;
@@ -697,7 +689,7 @@ public class LobbySceneUI : MonoBehaviour
 
         if (_noticeOkBtn != null)
         {
-            _noticeOkBtn.onClick.AddListener(() => _popupManager.HidePopup(EPopupType.Notice));
+            _noticeOkBtn.onClick.AddListener(() => PopupManager.Instance.HidePopup(EPopupType.Notice));
         }
     }
 
@@ -749,7 +741,7 @@ public class LobbySceneUI : MonoBehaviour
             _ePendingControlType = UIManager.Instance.ECurControlType;
         }
         RefreshSettingControlText(_ePendingControlType);
-        _popupManager.ShowPopup(EPopupType.Setting);
+        PopupManager.Instance.ShowPopup(EPopupType.Setting);
     }
 
     private void RefreshSettingControlText(EControlType controlType)
@@ -767,7 +759,7 @@ public class LobbySceneUI : MonoBehaviour
         }
 
         RefreshSettingControlText(_ePendingControlType);
-        _windowManager.ShowWindow(EWindowType.Lobby);
+        WindowManager.Instance.ShowWindow(EWindowType.Lobby);
         ShowNotice("조작 방식이 설정되었습니다!");
     }
 
@@ -778,7 +770,7 @@ public class LobbySceneUI : MonoBehaviour
             ApplySelectedSkinVisual(slotIndex, false);
             _pendingPurchaseSkinIndex = slotIndex;
             UpdateSkinPurchaseConfirmPopup(slotIndex);
-            _popupManager.ShowPopup(EPopupType.StageConfirm);
+            PopupManager.Instance.ShowPopup(EPopupType.StageConfirm);
             return;
         }
 
@@ -1018,7 +1010,7 @@ public class LobbySceneUI : MonoBehaviour
         {
             _pendingPurchaseSkinIndex = -1;
             UpdateChallengeConfirmPopup();
-            _popupManager.ShowPopup(EPopupType.StageConfirm);
+            PopupManager.Instance.ShowPopup(EPopupType.StageConfirm);
             return;
         }
 
@@ -1180,9 +1172,9 @@ public class LobbySceneUI : MonoBehaviour
             _noticeMsgTxt.text = message;
         }
 
-        if (_popupManager != null)
+        if (PopupManager.Instance != null)
         {
-            _popupManager.ShowPopup(EPopupType.Notice);
+            PopupManager.Instance.ShowPopup(EPopupType.Notice);
         }
     }
 
@@ -1200,7 +1192,7 @@ public class LobbySceneUI : MonoBehaviour
 
     private void OnClickStageConfirmYes()
     {
-        _popupManager.HidePopup(EPopupType.StageConfirm);
+        PopupManager.Instance.HidePopup(EPopupType.StageConfirm);
 
         if (_pendingPurchaseSkinIndex >= 0)
         {
@@ -1216,9 +1208,9 @@ public class LobbySceneUI : MonoBehaviour
             UIManager.Instance.SelectStageAndDifficulty(_selectedStageIndex, _eCurDifficultyType);
         }
 
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.LoadSceneWithLoading("02_Game");
+            WindowManager.Instance.LoadSceneWithLoading("02_Game");
         }
         else
         {

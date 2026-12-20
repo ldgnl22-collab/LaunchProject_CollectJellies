@@ -1,10 +1,11 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary> 전체 화면(Window) 전환 및 로딩 화면을 관리하는 매니저 </summary>
-public class WindowManager : MonoBehaviour
+/// <summary> 전체 화면(Window) 전환 및 로딩 화면을 관리하는 싱글톤 매니저 </summary>
+public class WindowManager : Singleton<WindowManager>
 {
     [Header("Windows")]
     [SerializeField] private GameObject _titleWindowObj;
@@ -18,26 +19,72 @@ public class WindowManager : MonoBehaviour
     [SerializeField] private GameObject _loadingWindowObj;
     [SerializeField] private Image _loadingGaugeImg;
 
+    private readonly Dictionary<EWindowType, IUIView> _windowMap = new Dictionary<EWindowType, IUIView>();
+    private readonly List<EWindowType> _pruneKeys = new List<EWindowType>();
+
     private EWindowType _eCurWindowType = EWindowType.None;
     private bool _isLoadingScene = false;
     public EWindowType ECurWindowType => _eCurWindowType;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            // 씬 전환 시 새 씬의 직렬화 창/로딩 참조를 싱글톤 인스턴스에 이관한 뒤 중복 컴포넌트만 제거
+            Instance.RegisterSceneWindows(this);
+            Instance.RegisterLoadingUI(_loadingWindowObj, _loadingGaugeImg);
+            enabled = false;
+            Destroy(this);
+            return;
+        }
+
+        SetSingleton();
+        RegisterSceneWindows(this);
         HideLoading();
+    }
+
+    /// <summary> 윈도우 뷰를 레지스트리에 등록 </summary>
+    public void RegisterWindow(EWindowType windowType, IUIView view)
+    {
+        if (windowType == EWindowType.None || view == null)
+        {
+            return;
+        }
+
+        _windowMap[windowType] = view;
+    }
+
+    /// <summary> 윈도우 뷰를 레지스트리에서 해제 </summary>
+    public void UnregisterWindow(EWindowType windowType, IUIView view = null)
+    {
+        if (!_windowMap.TryGetValue(windowType, out IUIView current))
+        {
+            return;
+        }
+
+        if (view == null || ReferenceEquals(current, view))
+        {
+            _windowMap.Remove(windowType);
+        }
     }
 
     /// <summary> 지정한 윈도우를 활성화하고 나머지 윈도우를 비활성화 </summary>
     public void ShowWindow(EWindowType windowType)
     {
+        PruneDestroyedWindows();
         _eCurWindowType = windowType;
 
-        if (_titleWindowObj != null) _titleWindowObj.SetActive(windowType == EWindowType.Title);
-        if (_controlSelectWindowObj != null) _controlSelectWindowObj.SetActive(windowType == EWindowType.ControlSelect);
-        if (_lobbyWindowObj != null) _lobbyWindowObj.SetActive(windowType == EWindowType.Lobby);
-        if (_skinWindowObj != null) _skinWindowObj.SetActive(windowType == EWindowType.Skin);
-        if (_stageWindowObj != null) _stageWindowObj.SetActive(windowType == EWindowType.Stage);
-        if (_inGameWindowObj != null) _inGameWindowObj.SetActive(windowType == EWindowType.InGame);
+        foreach (KeyValuePair<EWindowType, IUIView> pair in _windowMap)
+        {
+            if (pair.Key == windowType)
+            {
+                pair.Value.Show();
+            }
+            else
+            {
+                pair.Value.Hide();
+            }
+        }
     }
 
     /// <summary> 로딩 화면 표시 </summary>
@@ -80,6 +127,80 @@ public class WindowManager : MonoBehaviour
         }
 
         StartCoroutine(CoLoadScene(sceneName));
+    }
+
+    private void RegisterSceneWindows(WindowManager source)
+    {
+        PruneDestroyedWindows();
+        RegisterLegacyWindow(EWindowType.Title, source._titleWindowObj);
+        RegisterLegacyWindow(EWindowType.ControlSelect, source._controlSelectWindowObj);
+        RegisterLegacyWindow(EWindowType.Lobby, source._lobbyWindowObj);
+        RegisterLegacyWindow(EWindowType.Skin, source._skinWindowObj);
+        RegisterLegacyWindow(EWindowType.Stage, source._stageWindowObj);
+        RegisterLegacyWindow(EWindowType.InGame, source._inGameWindowObj);
+    }
+
+    private void RegisterLegacyWindow(EWindowType windowType, GameObject windowObj)
+    {
+        if (windowObj == null)
+        {
+            return;
+        }
+
+        UIViewBase view = windowObj.GetComponent<UIViewBase>();
+        _windowMap[windowType] = view != null ? (IUIView)view : new GameObjectViewAdapter(windowObj);
+    }
+
+    private void RegisterLoadingUI(GameObject loadingWindowObj, Image loadingGaugeImg)
+    {
+        if (loadingWindowObj != null)
+        {
+            _loadingWindowObj = loadingWindowObj;
+        }
+
+        if (loadingGaugeImg != null)
+        {
+            _loadingGaugeImg = loadingGaugeImg;
+        }
+
+        HideLoading();
+    }
+
+    private void PruneDestroyedWindows()
+    {
+        _pruneKeys.Clear();
+        foreach (KeyValuePair<EWindowType, IUIView> pair in _windowMap)
+        {
+            if (!IsViewAlive(pair.Value))
+            {
+                _pruneKeys.Add(pair.Key);
+            }
+        }
+
+        for (int i = 0; i < _pruneKeys.Count; i++)
+        {
+            _windowMap.Remove(_pruneKeys[i]);
+        }
+    }
+
+    private static bool IsViewAlive(IUIView view)
+    {
+        if (view == null)
+        {
+            return false;
+        }
+
+        if (view is Object unityObj)
+        {
+            return unityObj != null;
+        }
+
+        if (view is GameObjectViewAdapter adapter)
+        {
+            return adapter.IsAlive;
+        }
+
+        return true;
     }
 
     private IEnumerator CoLoadScene(string sceneName)

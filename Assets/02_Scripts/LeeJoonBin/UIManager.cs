@@ -13,9 +13,6 @@ public class UIManager : Singleton<UIManager>
     private const string SELECTED_SKIN_KEY = "SelectedSkinIndex";
     private const float SECONDS_PER_MINUTE = 60f;
 
-    [SerializeField] private WindowManager _windowManager;
-    [SerializeField] private PopupManager _popupManager;
-
     private EControlType _eCurControlType;
     private EGameModeType _eCurGameModeType = EGameModeType.Normal;
     private EDifficultyType _eCurDifficultyType;
@@ -23,8 +20,8 @@ public class UIManager : Singleton<UIManager>
     private int _selectedSkinIndex;
     private float _accumulatedConnectSeconds;
 
-    public WindowManager WindowManager => _windowManager;
-    public PopupManager PopupManager => _popupManager;
+    public WindowManager WindowManager => WindowManager.Instance;
+    public PopupManager PopupManager => PopupManager.Instance;
     public EControlType ECurControlType => _eCurControlType;
     public EGameModeType ECurGameModeType => _eCurGameModeType;
     public EDifficultyType ECurDifficultyType => _eCurDifficultyType;
@@ -93,13 +90,6 @@ public class UIManager : Singleton<UIManager>
         }
 
         return false;
-    }
-
-    /// <summary> 씬별 WindowManager 및 PopupManager 참조 갱신 </summary>
-    public void RegisterSceneManagers(WindowManager windowManager, PopupManager popupManager)
-    {
-        _windowManager = windowManager;
-        _popupManager = popupManager;
     }
 
     /// <summary> 최초 실행 시 조작법 선택 완료 여부 확인 </summary>
@@ -175,23 +165,25 @@ public class UIManager : Singleton<UIManager>
 
     private void HandleProgressChanged(float progress)
     {
-        if (_windowManager == null)
+        WindowManager windowManager = WindowManager.Instance;
+        if (windowManager == null)
         {
             return;
         }
 
-        _windowManager.ShowLoading();
-        _windowManager.SetLoadingProgress(progress);
+        windowManager.ShowLoading();
+        windowManager.SetLoadingProgress(progress);
     }
 
     private void HandleLoadingComplete()
     {
-        if (_windowManager == null)
+        WindowManager windowManager = WindowManager.Instance;
+        if (windowManager == null)
         {
             return;
         }
 
-        _windowManager.HideLoading();
+        windowManager.HideLoading();
     }
 
 #if UNITY_ANDROID && !UNITY_EDITOR

@@ -5,20 +5,11 @@ using UnityEngine.UI;
 /// <summary> 타이틀 씬(00_Tilte) UI 컨트롤러 </summary>
 public class TitleSceneUI : MonoBehaviour
 {
-    [Header("Managers")]
-    [SerializeField] private WindowManager _windowManager;
-    [SerializeField] private PopupManager _popupManager;
-
     [Header("Title Window UI")]
     [SerializeField] private Button _gameStartBtn;
 
     private void Awake()
     {
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.RegisterSceneManagers(_windowManager, _popupManager);
-        }
-
         if (_gameStartBtn != null)
         {
             _gameStartBtn.onClick.AddListener(OnClickGameStart);
@@ -27,9 +18,9 @@ public class TitleSceneUI : MonoBehaviour
 
     private void Start()
     {
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.ShowWindow(EWindowType.Title);
+            WindowManager.Instance.ShowWindow(EWindowType.Title);
         }
     }
 
@@ -51,9 +42,9 @@ public class TitleSceneUI : MonoBehaviour
         }
         */
 
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.LoadSceneWithLoading("01_Lobby");
+            WindowManager.Instance.LoadSceneWithLoading("01_Lobby");
         }
         else
         {

@@ -6,9 +6,6 @@ using UnityEngine.UI;
 /// <summary> 인게임 씬(02_Game) HUD, 결과창, 환경설정 팝업 UI 컨트롤러 </summary>
 public class GameSceneUI : MonoBehaviour
 {
-    [Header("Managers")]
-    [SerializeField] private WindowManager _windowManager;
-    [SerializeField] private PopupManager _popupManager;
 
     [Header("1. InGame HUD UI")]
     [SerializeField] private Text _scoreValueTxt;
@@ -96,11 +93,6 @@ public class GameSceneUI : MonoBehaviour
 
     private void Awake()
     {
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.RegisterSceneManagers(_windowManager, _popupManager);
-        }
-
         BindButtons();
         SetBlackOutAlpha(0f);
     }
@@ -109,15 +101,15 @@ public class GameSceneUI : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        if (_popupManager != null)
+        if (PopupManager.Instance != null)
         {
-            _popupManager.HideAllPopups();
+            PopupManager.Instance.HideAllPopups();
         }
 
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.HideLoading();
-            _windowManager.ShowWindow(EWindowType.InGame);
+            WindowManager.Instance.HideLoading();
+            WindowManager.Instance.ShowWindow(EWindowType.InGame);
         }
 
         _isChallengeMode = UIManager.Instance != null
@@ -385,7 +377,7 @@ public class GameSceneUI : MonoBehaviour
                 // if (SoundManager.Instance != null) SoundManager.Instance.PlaySFX(SFXType.Button);
                 Time.timeScale = 0f;
                 RefreshSettingControlVisuals(_eCurControlType);
-                _popupManager.ShowPopup(EPopupType.Setting);
+                PopupManager.Instance.ShowPopup(EPopupType.Setting);
             });
         }
 
@@ -631,9 +623,9 @@ public class GameSceneUI : MonoBehaviour
             _clearNextBtn.gameObject.SetActive(hasNextStage);
         }
 
-        if (_popupManager != null)
+        if (PopupManager.Instance != null)
         {
-            _popupManager.ShowPopup(EPopupType.ClearResult);
+            PopupManager.Instance.ShowPopup(EPopupType.ClearResult);
         }
     }
 
@@ -657,9 +649,9 @@ public class GameSceneUI : MonoBehaviour
         ApplyStarFillImages(_arrFailStarFillImg, CalculateHalfStepStars());
         RefreshResultTexts();
 
-        if (_popupManager != null)
+        if (PopupManager.Instance != null)
         {
-            _popupManager.ShowPopup(EPopupType.FailResult);
+            PopupManager.Instance.ShowPopup(EPopupType.FailResult);
         }
     }
 
@@ -705,7 +697,7 @@ public class GameSceneUI : MonoBehaviour
         */
 
         Time.timeScale = 1f;
-        _popupManager.HidePopup(EPopupType.Setting);
+        PopupManager.Instance.HidePopup(EPopupType.Setting);
     }
 
     private void RestartStage()
@@ -719,9 +711,9 @@ public class GameSceneUI : MonoBehaviour
 
         Time.timeScale = 1f;
         string sceneName = SceneManager.GetActiveScene().name;
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.LoadSceneWithLoading(sceneName);
+            WindowManager.Instance.LoadSceneWithLoading(sceneName);
         }
         else
         {
@@ -754,9 +746,9 @@ public class GameSceneUI : MonoBehaviour
         }
 
         string sceneName = SceneManager.GetActiveScene().name;
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.LoadSceneWithLoading(sceneName);
+            WindowManager.Instance.LoadSceneWithLoading(sceneName);
         }
         else
         {
@@ -793,9 +785,9 @@ public class GameSceneUI : MonoBehaviour
             PoolManager.Instance.ClearPool();
         }
 
-        if (_windowManager != null)
+        if (WindowManager.Instance != null)
         {
-            _windowManager.LoadSceneWithLoading("01_Lobby");
+            WindowManager.Instance.LoadSceneWithLoading("01_Lobby");
         }
         else
         {
