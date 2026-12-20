@@ -108,11 +108,11 @@ public class RotateAction : MonoBehaviour
             
             if (_distance.x > _swipDistance)
             {
-                RotateRight();
+                RotateLeft();
             }
             else if (_distance.x < -_swipDistance)
             {
-                RotateLeft();
+                RotateRight();
             }
             else
             {
