@@ -6637,6 +6637,7 @@ GameObject:
   - component: {fileID: 1231796951}
   - component: {fileID: 1231796953}
   - component: {fileID: 1231796952}
+  - component: {fileID: 1231796954}
   m_Layer: 5
   m_Name: SettingPopup
   m_TagString: Untagged
@@ -6705,6 +6706,28 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &1231796954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231796950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e99d83c05d799c24cbafdf8f8a6c98ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundSettingsSectionUI
+  _bgmMuteBtn: {fileID: 187183653}
+  _bgmIconImg: {fileID: 187183654}
+  _bgmSlider: {fileID: 1584392680}
+  _bgmGaugeImg: {fileID: 1424213532}
+  _sfxMuteBtn: {fileID: 1823582409}
+  _sfxIconImg: {fileID: 1823582410}
+  _sfxSlider: {fileID: 193321210}
+  _sfxGaugeImg: {fileID: 59555991}
+  _speakerOnSprite: {fileID: 21300000, guid: 5e1d04c7fd5cf2a4bb5d6e7d6fd9943c, type: 3}
+  _speakerMuteSprite: {fileID: 21300000, guid: 9c4a4ff4f5dcd0545821c2394df20293, type: 3}
 --- !u!1 &1234570696
 GameObject:
   m_ObjectHideFlags: 0
