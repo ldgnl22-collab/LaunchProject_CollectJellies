@@ -74,6 +74,11 @@ public class MissionManager : MonoBehaviour
             {
                 continue;
             }
+            
+            if (missionType == MissionType.StageClearScore && !(_listDailyMissionData[i].TargetValue <= count))
+            {
+                continue;
+            }
 
             _listDailyMissionProgress[i].AddProgress(_listDailyMissionData[i], count);
             updated = true;
