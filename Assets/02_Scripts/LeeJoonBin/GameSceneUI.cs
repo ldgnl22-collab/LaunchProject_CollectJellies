@@ -80,21 +80,25 @@ public class GameSceneUI : MonoBehaviour
     private bool _hasLastPlayerPos = false;
     private float _traveledDistance = 0f;
 
-    private bool _isBlackOutEnabled;
-    private float _blackOutBrightDuration;
-    private float _blackOutDarkDuration;
-    private float _blackOutFadeDuration;
-    private float _blackOutDarkAlpha;
-    private float _blackOutTimer;
+    private GameBlackOutController _blackOutController;
+    private GameControlInputBinder _controlInputBinder;
 
     public int CurScore => _curScore;
     public int CurJellyCount => _curJellyCount;
-    public bool IsBlackOutEnabled => _isBlackOutEnabled;
+    public bool IsBlackOutEnabled => _blackOutController != null && _blackOutController.IsEnabled;
 
     private void Awake()
     {
+        _blackOutController = new GameBlackOutController(_blackOutOverlayImg);
+        _controlInputBinder = new GameControlInputBinder(
+            _controlType1GroupObj,
+            _controlType2GroupObj,
+            _controlType3GroupObj,
+            _arrSettingControlBtn,
+            _settingCtrlSelectedSprite,
+            _settingCtrlNormalSprite);
+
         BindButtons();
-        SetBlackOutAlpha(0f);
     }
 
     private void Start()
@@ -135,7 +139,7 @@ public class GameSceneUI : MonoBehaviour
             return;
         }
 
-        UpdateBlackOutOverlay();
+        _blackOutController.Tick(_isGameEnded);
 
         // 챌린지 모드: 수평 이동 거리(m) 누적
         if (!_isGameEnded && _isChallengeMode && _playerTransform != null)
@@ -185,79 +189,7 @@ public class GameSceneUI : MonoBehaviour
     /// <summary> 스테이지 블랙아웃(깜빡임) 기믹 설정 </summary>
     public void ConfigureBlackOut(bool isEnabled, float brightDuration, float darkDuration, float fadeDuration, float darkAlpha)
     {
-        _isBlackOutEnabled = isEnabled;
-        _blackOutBrightDuration = Mathf.Max(0f, brightDuration);
-        _blackOutDarkDuration = Mathf.Max(0f, darkDuration);
-        _blackOutFadeDuration = Mathf.Max(0f, fadeDuration);
-        _blackOutDarkAlpha = Mathf.Clamp01(darkAlpha);
-        _blackOutTimer = 0f;
-        SetBlackOutAlpha(0f);
-    }
-
-    private void UpdateBlackOutOverlay()
-    {
-        if (!_isBlackOutEnabled || _blackOutOverlayImg == null)
-        {
-            return;
-        }
-
-        if (_isGameEnded || Time.timeScale <= 0f)
-        {
-            SetBlackOutAlpha(0f);
-            return;
-        }
-
-        float totalCycle = _blackOutBrightDuration + _blackOutDarkDuration + (_blackOutFadeDuration * 2f);
-        if (totalCycle <= 0f)
-        {
-            SetBlackOutAlpha(0f);
-            return;
-        }
-
-        _blackOutTimer = (_blackOutTimer + Time.deltaTime) % totalCycle;
-
-        float t = _blackOutTimer;
-        float alpha;
-        if (t < _blackOutBrightDuration)
-        {
-            alpha = 0f;
-        }
-        else if (t < _blackOutBrightDuration + _blackOutFadeDuration)
-        {
-            float progress = (t - _blackOutBrightDuration) / _blackOutFadeDuration;
-            alpha = Mathf.Lerp(0f, _blackOutDarkAlpha, progress);
-        }
-        else if (t < _blackOutBrightDuration + _blackOutFadeDuration + _blackOutDarkDuration)
-        {
-            alpha = _blackOutDarkAlpha;
-        }
-        else
-        {
-            float progress = _blackOutFadeDuration > 0f
-                ? (t - (_blackOutBrightDuration + _blackOutFadeDuration + _blackOutDarkDuration)) / _blackOutFadeDuration
-                : 1f;
-            alpha = Mathf.Lerp(_blackOutDarkAlpha, 0f, progress);
-        }
-
-        SetBlackOutAlpha(alpha);
-    }
-
-    private void SetBlackOutAlpha(float alpha)
-    {
-        if (_blackOutOverlayImg == null)
-        {
-            return;
-        }
-
-        bool shouldBeActive = alpha > 0.001f;
-        if (_blackOutOverlayImg.gameObject.activeSelf != shouldBeActive)
-        {
-            _blackOutOverlayImg.gameObject.SetActive(shouldBeActive);
-        }
-
-        Color c = _blackOutOverlayImg.color;
-        c.a = alpha;
-        _blackOutOverlayImg.color = c;
+        _blackOutController?.Configure(isEnabled, brightDuration, darkDuration, fadeDuration, darkAlpha);
     }
 
     /// <summary> 씬 내의 플레이어 오브젝트를 검색하여 조작 및 수집 이벤트 바인딩 </summary>
@@ -324,38 +256,12 @@ public class GameSceneUI : MonoBehaviour
     public void ApplyControlTypeUI(EControlType controlType)
     {
         _eCurControlType = controlType;
-
-        if (_controlType1GroupObj != null) _controlType1GroupObj.SetActive(controlType == EControlType.TouchThreeSplit);
-        if (_controlType2GroupObj != null) _controlType2GroupObj.SetActive(controlType == EControlType.BottomButton);
-        if (_controlType3GroupObj != null) _controlType3GroupObj.SetActive(controlType == EControlType.Swipe);
-
-        // 회전 보간은 RotateAction 한 곳에서 항상 처리하고, 스와이프 입력만 조작법에 따라 토글
-        if (_rotateAction != null)
-        {
-            _rotateAction.enabled = true;
-            _rotateAction.SetSwipeInputEnabled(controlType == EControlType.Swipe);
-        }
-
-        RefreshSettingControlVisuals(controlType);
+        _controlInputBinder?.ApplyControlType(controlType, _rotateAction);
     }
 
     private void RefreshSettingControlVisuals(EControlType controlType)
     {
-        if (_arrSettingControlBtn == null) return;
-        int activeIdx = (int)controlType;
-        for (int i = 0; i < _arrSettingControlBtn.Length; i++)
-        {
-            if (_arrSettingControlBtn[i] == null) continue;
-            Image img = _arrSettingControlBtn[i].targetGraphic as Image;
-            if (img == null) img = _arrSettingControlBtn[i].GetComponent<Image>();
-            if (img == null) continue;
-
-            bool isSelected = (i == activeIdx);
-            Sprite sp = isSelected ? _settingCtrlSelectedSprite : _settingCtrlNormalSprite;
-            if (sp != null) img.sprite = sp;
-            img.color = isSelected ? Color.white : new Color(0.92f, 0.90f, 0.98f, 0.96f);
-            _arrSettingControlBtn[i].transform.localScale = isSelected ? new Vector3(1.03f, 1.03f, 1f) : new Vector3(0.96f, 0.96f, 1f);
-        }
+        _controlInputBinder?.RefreshSettingVisuals(controlType);
     }
 
     private void OnClickSettingControlType(EControlType controlType)
@@ -528,27 +434,7 @@ public class GameSceneUI : MonoBehaviour
     /// <summary> 현재 획득 젤리 수를 별 3개 기준 0.5칸 단위로 환산 (0.0 ~ 3.0) </summary>
     public float CalculateHalfStepStars()
     {
-        int target = Mathf.Max(1, _jelliesForThreeStars);
-        float rawStars = Mathf.Clamp((float)_curJellyCount / target * 3f, 0f, 3f);
-        return Mathf.Floor(rawStars * 2f + 0.0001f) * 0.5f;
-    }
-
-    /// <summary> 별 3개 FillAmount(0 / 0.5 / 1.0)를 클리어/실패창 공통 로직으로 적용 </summary>
-    private void ApplyStarFillImages(Image[] fillImages, float starProgress)
-    {
-        if (fillImages == null) return;
-        float clamped = Mathf.Clamp(starProgress, 0f, fillImages.Length);
-        for (int i = 0; i < fillImages.Length; i++)
-        {
-            if (fillImages[i] == null) continue;
-            float rawFill = Mathf.Clamp01(clamped - i);
-            float snappedFill = Mathf.Floor(rawFill * 2f + 0.0001f) * 0.5f;
-            fillImages[i].gameObject.SetActive(true);
-            fillImages[i].type = Image.Type.Filled;
-            fillImages[i].fillMethod = Image.FillMethod.Horizontal;
-            fillImages[i].fillOrigin = (int)Image.OriginHorizontal.Left;
-            fillImages[i].fillAmount = snappedFill;
-        }
+        return GameResultPresenter.CalculateHalfStepStars(_curJellyCount, _jelliesForThreeStars);
     }
 
     /// <summary> 스테이지 클리어 결과창 활성화 (정수 호환 오버로드) </summary>
@@ -568,7 +454,7 @@ public class GameSceneUI : MonoBehaviour
 
         _isGameEnded = true;
         Time.timeScale = 0f;
-        SetBlackOutAlpha(0f);
+        _blackOutController?.SetAlpha(0f);
 
         /*
         if (SoundManager.Instance != null)
@@ -577,7 +463,7 @@ public class GameSceneUI : MonoBehaviour
         }
         */
 
-        float snappedStars = Mathf.Floor(Mathf.Clamp(starProgress, 0f, 3f) * 2f + 0.0001f) * 0.5f;
+        float snappedStars = GameResultPresenter.SnapHalfStep(starProgress);
         int savedStarCnt = Mathf.Clamp(Mathf.FloorToInt(snappedStars), 0, 3);
 
         int stageIdx = UIManager.Instance != null ? UIManager.Instance.SelectedStageIndex : 0;
@@ -594,24 +480,11 @@ public class GameSceneUI : MonoBehaviour
 
         if (_arrClearStarFillImg != null && _arrClearStarFillImg.Length > 0)
         {
-            ApplyStarFillImages(_arrClearStarFillImg, snappedStars);
+            GameResultPresenter.ApplyStarFillImages(_arrClearStarFillImg, snappedStars);
         }
-        else if (_arrClearStarImg != null)
+        else
         {
-            for (int i = 0; i < _arrClearStarImg.Length; i++)
-            {
-                if (_arrClearStarImg[i] == null) continue;
-                bool earned = i < savedStarCnt;
-                if (_starGoldSprite != null && _starEmptySprite != null)
-                {
-                    _arrClearStarImg[i].gameObject.SetActive(true);
-                    _arrClearStarImg[i].sprite = earned ? _starGoldSprite : _starEmptySprite;
-                }
-                else
-                {
-                    _arrClearStarImg[i].gameObject.SetActive(earned);
-                }
-            }
+            GameResultPresenter.ApplyDiscreteStars(_arrClearStarImg, savedStarCnt, _starGoldSprite, _starEmptySprite);
         }
 
         RefreshResultTexts();
@@ -639,14 +512,14 @@ public class GameSceneUI : MonoBehaviour
 
         _isGameEnded = true;
         Time.timeScale = 0f;
-        SetBlackOutAlpha(0f);
+        _blackOutController?.SetAlpha(0f);
 
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SFXType.Stage_Failed);
         }
 
-        ApplyStarFillImages(_arrFailStarFillImg, CalculateHalfStepStars());
+        GameResultPresenter.ApplyStarFillImages(_arrFailStarFillImg, CalculateHalfStepStars());
         RefreshResultTexts();
 
         if (PopupManager.Instance != null)
@@ -659,7 +532,7 @@ public class GameSceneUI : MonoBehaviour
     {
         if (_scoreValueTxt != null)
         {
-            _scoreValueTxt.text = _isChallengeMode ? $"{_curScore:N0}m" : _curScore.ToString("N0");
+            _scoreValueTxt.text = GameResultPresenter.FormatScore(_curScore, _isChallengeMode);
         }
 
         if (_stageInfoTxt != null)
@@ -678,13 +551,11 @@ public class GameSceneUI : MonoBehaviour
 
     private void RefreshResultTexts()
     {
-        string scoreStr = _isChallengeMode ? $"{_curScore:N0}m" : _curScore.ToString("N0");
+        string scoreStr = GameResultPresenter.FormatScore(_curScore, _isChallengeMode);
         string jellyStr = $"× {_curJellyCount}";
 
-        if (_clearScoreTxt != null) _clearScoreTxt.text = scoreStr;
-        if (_clearJellyCntTxt != null) _clearJellyCntTxt.text = jellyStr;
-        if (_failScoreTxt != null) _failScoreTxt.text = scoreStr;
-        if (_failJellyCntTxt != null) _failJellyCntTxt.text = jellyStr;
+        GameResultPresenter.SetResultTexts(_clearScoreTxt, _clearJellyCntTxt, scoreStr, jellyStr);
+        GameResultPresenter.SetResultTexts(_failScoreTxt, _failJellyCntTxt, scoreStr, jellyStr);
     }
 
     private void ResumeGame()
