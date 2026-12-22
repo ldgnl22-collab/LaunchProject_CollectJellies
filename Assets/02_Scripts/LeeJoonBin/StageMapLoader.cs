@@ -269,6 +269,14 @@ public class StageMapLoader : MonoBehaviour
         MeshRenderer playerRenderer = playerObj.GetComponentInChildren<MeshRenderer>(true);
         if (skinRenderer != null && playerRenderer != null)
         {
+            // 특수 젤리는 왕관·모자 등이 메시에 포함되어 있어 메시도 함께 교체
+            MeshFilter skinFilter = skinRenderer.GetComponent<MeshFilter>();
+            MeshFilter playerFilter = playerRenderer.GetComponent<MeshFilter>();
+            if (skinFilter != null && playerFilter != null)
+            {
+                playerFilter.sharedMesh = skinFilter.sharedMesh;
+            }
+
             playerRenderer.sharedMaterials = skinRenderer.sharedMaterials;
         }
 
@@ -279,6 +287,8 @@ public class StageMapLoader : MonoBehaviour
             playerSlime.SetColors(skinSlime.topColor, skinSlime.bottomColor);
             playerSlime.SetFace(skinSlime.face);
         }
+
+        ApplySkinAura(skinPrefab, playerObj);
 
         Transform skinVisual = skinPrefab.transform.Find("Visual");
         Transform playerVisual = playerObj.transform.Find("Visual");
@@ -318,6 +328,32 @@ public class StageMapLoader : MonoBehaviour
                     }
                 }
             }
+        }
+    }
+
+    /// <summary> 스킨 프리팹 루트의 AuraFX(불꽃·물방울 등)를 플레이어에 복제 </summary>
+    private void ApplySkinAura(GameObject skinPrefab, GameObject playerObj)
+    {
+        Transform oldAura = playerObj.transform.Find("AuraFX");
+        if (oldAura != null)
+        {
+            Destroy(oldAura.gameObject);
+        }
+
+        Transform srcAura = skinPrefab.transform.Find("AuraFX");
+        if (srcAura == null)
+        {
+            return;
+        }
+
+        GameObject clone = Instantiate(srcAura.gameObject, playerObj.transform);
+        clone.name = srcAura.name;
+        clone.layer = playerObj.layer;
+
+        SlimeMotion motion = playerObj.GetComponent<SlimeMotion>();
+        if (motion != null)
+        {
+            motion.aura = clone.GetComponent<ParticleSystem>();
         }
     }
 

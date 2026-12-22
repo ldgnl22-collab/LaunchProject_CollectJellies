@@ -2340,6 +2340,23 @@ MonoBehaviour:
   - {fileID: 8991226882162260286, guid: 9ee50a742324f85418e220ccce8e3060, type: 3}
   - {fileID: 9114324784453458336, guid: a283a83a0a9720c4280ef334f9a52762, type: 3}
   - {fileID: 2162624873172680688, guid: 72d8219712798a84aa915fea9c8a8ed2, type: 3}
+  - {fileID: 7847184555837014336, guid: 02c5de2ddc9f376419bcadd889a61385, type: 3}
+  - {fileID: 4854784765173461452, guid: 8fa8c401008562c4ca43304eea05f1c9, type: 3}
+  - {fileID: 7510328765958330473, guid: 63602f6026b964f43a1f55dd7272658d, type: 3}
+  - {fileID: 632058954479822439, guid: 3210548cb6982f04882e53b197058e67, type: 3}
+  - {fileID: 1752193855538401285, guid: 2e2fffdfcc2bdb64f9f8cf4cf4c3f126, type: 3}
+  - {fileID: 7174012051540483762, guid: cc758feea61b8f146818a011b29adca0, type: 3}
+  - {fileID: 7443233530936785352, guid: 2f8e8803cd6b858499b55f6760f170f2, type: 3}
+  - {fileID: 8412054927107198370, guid: 34b714d783fe38347afcd5b03d05a47a, type: 3}
+  - {fileID: 6503315946669184135, guid: 54a1e6df57550b842bab42df69de598d, type: 3}
+  - {fileID: 6428735519731099021, guid: c79697d20b295954c9cad81ac059e987, type: 3}
+  - {fileID: 4399408736613020575, guid: 4c0826f430ea05e4a9690424a7cc856c, type: 3}
+  - {fileID: 4815901612614585982, guid: 5776d8fc9fa164a4cacfce7c86d6ebe8, type: 3}
+  - {fileID: 5159541943915908433, guid: 93dddbbb096866b4eb8ac4a7f0bac9d2, type: 3}
+  - {fileID: 7917746186783365393, guid: 4a8b77abef7efa84ca7028f1ed2875ab, type: 3}
+  - {fileID: 617624093404388475, guid: 416dad973d1932c4f9897e4610ba5152, type: 3}
+  - {fileID: 1613260485798426782, guid: b51b17392878c6a498318f8abb0eade5, type: 3}
+  - {fileID: 6507203709413862450, guid: bcbc464fe3e1c0c42a7ebcf1e09e15ec, type: 3}
   _challengeMapGenerator: {fileID: 1052191546}
   _defaultPlayerSpawnPos: {x: 0, y: 1, z: 0}
 --- !u!4 &284939537
@@ -8173,8 +8190,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 349aa9794e77ff94e856ef061afbd2ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
-  _windowManager: {fileID: 1590312877}
-  _popupManager: {fileID: 1590312876}
 --- !u!4 &1590312879
 Transform:
   m_ObjectHideFlags: 0
@@ -10398,29 +10413,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec2aaa278b3d2dd4c878320d76d38ca9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSceneUI
-  _windowManager: {fileID: 1590312877}
-  _popupManager: {fileID: 1590312876}
-  _scoreBG: {fileID: 578302568}
-  _scoreStarImg: {fileID: 464943496}
-  _scoreValueImg: {fileID: 208344192}
   _scoreValueTxt: {fileID: 787687424}
-  _stageInfoImg: {fileID: 858320528}
   _stageInfoTxt: {fileID: 956493873}
-  _pauseBtnImg: {fileID: 1255040828}
   _pauseBtn: {fileID: 1255040827}
   _controlType1GroupObj: {fileID: 1727188625}
   _touchLeftBtn: {fileID: 1913875096}
   _touchCenterBtn: {fileID: 1488992578}
   _touchRightBtn: {fileID: 566335743}
   _controlType2GroupObj: {fileID: 2081234698}
-  _leftMoveBtnImg: {fileID: 414603762}
   _leftMoveBtn: {fileID: 414603761}
-  _jumpBtnImg: {fileID: 1234570699}
   _jumpBtn: {fileID: 1234570698}
-  _rightMoveBtnImg: {fileID: 706666994}
   _rightMoveBtn: {fileID: 706666993}
   _controlType3GroupObj: {fileID: 38589033}
-  _clearResultBG: {fileID: 1924968133}
   _arrClearStarImg:
   - {fileID: 2099288051}
   - {fileID: 69705138}
@@ -10431,63 +10435,26 @@ MonoBehaviour:
   - {fileID: 417590070}
   _starGoldSprite: {fileID: 21300000, guid: f06ef4468d213d7418efaefd17f25783, type: 3}
   _starEmptySprite: {fileID: 21300000, guid: 273389387cf1e9349a74e18c7fa8cbb5, type: 3}
-  _clearScoreBG: {fileID: 556062577}
-  _clearScoreImg: {fileID: 111143971}
   _clearScoreTxt: {fileID: 924061271}
-  _clearJellyBG: {fileID: 897031977}
-  _clearJellyIconImg: {fileID: 1251792531}
-  _clearJellyCntImg: {fileID: 203781948}
   _clearJellyCntTxt: {fileID: 2101351527}
-  _clearRetryBG: {fileID: 1328516761}
   _clearRetryBtn: {fileID: 1328516760}
-  _clearRetryLabelImg: {fileID: 1911676083}
-  _clearNextBG: {fileID: 1610932083}
   _clearNextBtn: {fileID: 1610932082}
-  _clearNextLabelImg: {fileID: 1384261986}
-  _clearMainBG: {fileID: 918623272}
   _clearMainBtn: {fileID: 918623271}
-  _clearMainLabelImg: {fileID: 2084420396}
-  _failResultBG: {fileID: 1631821180}
-  _failTitleImg: {fileID: 225934449}
-  _failScoreBG: {fileID: 476885242}
-  _failScoreImg: {fileID: 1476476240}
   _failScoreTxt: {fileID: 0}
   _arrFailStarFillImg:
   - {fileID: 947202025}
   - {fileID: 476680314}
   - {fileID: 73672677}
-  _failJellyBG: {fileID: 232530053}
-  _failJellyIconImg: {fileID: 283127121}
-  _failJellyCntImg: {fileID: 1267857163}
   _failJellyCntTxt: {fileID: 192801589}
-  _failRetryBG: {fileID: 220922981}
   _failRetryBtn: {fileID: 220922980}
-  _failRetryLabelImg: {fileID: 198364784}
-  _failMainBG: {fileID: 2065957344}
   _failMainBtn: {fileID: 2065957343}
-  _failMainLabelImg: {fileID: 302685906}
-  _settingPopupBG: {fileID: 2013496467}
-  _settingTitleImg: {fileID: 1493333648}
-  _settingCloseBtnImg: {fileID: 1102181965}
   _settingCloseBtn: {fileID: 1102181964}
-  _bgmIconImg: {fileID: 187183654}
   _bgmMuteBtn: {fileID: 187183653}
-  _bgmGaugeBG: {fileID: 1584392681}
-  _bgmGaugeImg: {fileID: 1424213532}
   _bgmSlider: {fileID: 1584392680}
-  _bgmHandleImg: {fileID: 157042094}
-  _sfxIconImg: {fileID: 1823582410}
   _sfxMuteBtn: {fileID: 1823582409}
-  _sfxGaugeBG: {fileID: 193321211}
-  _sfxGaugeImg: {fileID: 59555991}
   _sfxSlider: {fileID: 193321210}
-  _sfxHandleImg: {fileID: 108993213}
-  _resumeBtnBG: {fileID: 1845695773}
   _resumeBtn: {fileID: 1845695772}
-  _resumeLabelImg: {fileID: 948685878}
-  _mainBtnBG: {fileID: 339666008}
   _mainBtn: {fileID: 339666007}
-  _mainLabelImg: {fileID: 1969471209}
   _arrSettingControlBtn:
   - {fileID: 1704737622}
   - {fileID: 1984564083}

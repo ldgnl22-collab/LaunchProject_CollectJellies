@@ -7,7 +7,9 @@ public sealed class LobbySkinShopSection
 {
     private static readonly string[] SkinDisplayNames =
     {
-        "Blue", "Yellow", "Mint", "Pink", "Purple", "Gray", "Gold", "Starry", "Ice"
+        "Blue", "Yellow", "Mint", "Pink", "Purple", "Gray", "Gold", "Starry", "Ice",
+        "Black", "Brown", "Green", "Lime", "Magenta", "Orange", "Peach", "Red", "White",
+        "Crown", "Knight", "Unicorn", "Wizard", "Cyber", "Fire", "Water", "Leaf"
     };
 
     private static readonly string[] SkinDisplayDescs =
@@ -20,7 +22,24 @@ public sealed class LobbySkinShopSection
         "구름 그레이 슬라임",
         "반짝 골드 슬라임",
         "별빛 갤럭시 슬라임",
-        "얼음 스카이 슬라임"
+        "얼음 스카이 슬라임",
+        "까만 밤 슬라임",
+        "달콤 초코 슬라임",
+        "싱그러운 초록 슬라임",
+        "새콤 라임 슬라임",
+        "톡톡 마젠타 슬라임",
+        "상큼 오렌지 슬라임",
+        "말랑 복숭아 슬라임",
+        "새빨간 딸기 슬라임",
+        "하얀 우유 슬라임",
+        "반짝 왕관 젤리",
+        "용감한 기사 젤리",
+        "꿈꾸는 유니콘 젤리",
+        "신비한 마법사 젤리",
+        "미래에서 온 사이버 젤리",
+        "활활 불꽃 젤리",
+        "찰랑 물방울 젤리",
+        "파릇 새싹 젤리"
     };
 
     private LobbyJellyShowcase _jellyShowcase;
