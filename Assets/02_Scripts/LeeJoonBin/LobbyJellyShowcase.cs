@@ -36,6 +36,8 @@ public class LobbyJellyShowcase : MonoBehaviour
     [SerializeField] private float _bobAmplitude = 0.035f;
     [SerializeField] private float _bobSpeed = 2.0f;
     [SerializeField] private bool _allowLobbyJump = false;
+    [Tooltip("젤리 선택 시 점프 높이. 화면에 남은 공간이 부족하면 잘리지 않게 자동으로 더 낮아진다.")]
+    [SerializeField, Range(0f, 1.5f)] private float _skinJumpHeight = 0.5f;
 
     [Header("Brightness & Pastel Tone Match")]
     [SerializeField, Range(0f, 1.2f)] private float _showcaseSelfGlowAdd = 0.06f;
@@ -162,7 +164,8 @@ public class LobbyJellyShowcase : MonoBehaviour
         if (_currentMotion != null)
         {
             _currentMotion.useClipHop = true;
-            _currentMotion.jumpHeight = 0.75f;
+            _currentMotion.jumpHeight = _skinJumpHeight;
+            ApplyJumpFrameLimit(_currentJellyObj, _currentMotion);
         }
 
         EnsureCameraSetup();
@@ -350,12 +353,12 @@ public class LobbyJellyShowcase : MonoBehaviour
             return;
         }
 
-        float maxDim = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+        /*float maxDim = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
         if (maxDim > 0.001f)
         {
             float scale = _targetVisualHeight / maxDim;
             jellyObj.transform.localScale = Vector3.one * scale;
-        }
+        }*/
 
         // 스케일 적용 후 바운즈 중심을 스폰 포인트에 맞춤
         Bounds scaledBounds = new Bounds();
@@ -381,6 +384,41 @@ public class LobbyJellyShowcase : MonoBehaviour
             Vector3 worldOffset = _jellySpawnPoint.position - scaledBounds.center;
             jellyObj.transform.position += worldOffset;
         }
+    }
+
+    /// <summary> 스킨 카메라 화면의 남은 공간을 계산해, 점프해도 젤리(장식 포함)가 잘리지 않도록 움직임을 제한 </summary>
+    private void ApplyJumpFrameLimit(GameObject jellyObj, SlimeMotion motion)
+    {
+        if (_skinVCam == null)
+        {
+            return;
+        }
+
+        Bounds bounds = new Bounds();
+        bool hasBounds = false;
+        foreach (Renderer r in jellyObj.GetComponentsInChildren<Renderer>(false))
+        {
+            if (!(r is MeshRenderer || r is SkinnedMeshRenderer)) continue;
+            if (!hasBounds) bounds = r.bounds;
+            else bounds.Encapsulate(r.bounds);
+            hasBounds = true;
+        }
+
+        float scale = jellyObj.transform.lossyScale.y;
+        if (!hasBounds || scale < 0.0001f || bounds.extents.x < 0.0001f)
+        {
+            return;
+        }
+
+        // 스킨 카메라 기준 젤리 꼭대기 위치와 그 거리에서의 화면 절반 크기 (RenderTexture는 정사각형)
+        Vector3 top = new Vector3(bounds.center.x, bounds.max.y + _bobAmplitude, bounds.center.z);
+        Vector3 topInCam = _skinVCam.transform.InverseTransformPoint(top);
+        float halfView = topInCam.z * Mathf.Tan(_skinVCam.Lens.FieldOfView * 0.5f * Mathf.Deg2Rad);
+
+        float maxRise = (halfView * 0.96f - topInCam.y) / scale;
+        float maxSpread = (halfView * 0.92f - Mathf.Abs(topInCam.x)) / bounds.extents.x;
+        float restTop = (bounds.max.y - jellyObj.transform.position.y) / scale;
+        motion.SetFrameLimit(restTop, maxRise, maxSpread);
     }
 
     private void EnsureCameraSetup()
