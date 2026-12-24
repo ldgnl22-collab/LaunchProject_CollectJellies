@@ -395,8 +395,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 349aa9794e77ff94e856ef061afbd2ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
-  _windowManager: {fileID: 189828778}
-  _popupManager: {fileID: 189828777}
 --- !u!4 &189828780
 Transform:
   m_ObjectHideFlags: 0
@@ -922,13 +920,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20dafefd6b9d8374f806bb76fdddc1e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleSceneUI
-  _windowManager: {fileID: 189828778}
-  _popupManager: {fileID: 189828777}
-  _titleBG: {fileID: 123210326}
-  _titleLogoImg: {fileID: 1300067391}
-  _gameStartBG: {fileID: 1121421060}
   _gameStartBtn: {fileID: 1121421059}
-  _gameStartLabelImg: {fileID: 1809188981}
 --- !u!114 &791677720
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2182,6 +2174,23 @@ MonoBehaviour:
   - {fileID: 8311951338433029465, guid: b11910dfd9852aa42b524cc1e3f84388, type: 3}
   - {fileID: -7178389182788608111, guid: 11fb55c35b2eef54cb1aa79cb6378809, type: 3}
   - {fileID: 7018713851540981010, guid: 04a64503b1e1dca42a0a88d986a18878, type: 3}
+  - {fileID: -2603939216815024164, guid: b6a7ead3ea613614da0c9bc5a12c8721, type: 3}
+  - {fileID: 6495342999815918306, guid: 11dc323e264026e4c81af78e138d6979, type: 3}
+  - {fileID: 7506073464148180033, guid: f6eb912e9e7d10043bfbfa1387556134, type: 3}
+  - {fileID: 6234891485156111148, guid: 0df7ffd2a6f82d646b4cb88a71be6948, type: 3}
+  - {fileID: -3584544206962780954, guid: 5b24b28b6328a7a4d969f71591190a0c, type: 3}
+  - {fileID: 8143423506203887123, guid: 43787e87818d357408f1ca5df1e51433, type: 3}
+  - {fileID: 7562094445847480945, guid: 73ef4439e424206489416b5b9c73f8db, type: 3}
+  - {fileID: -4017156989046526106, guid: 03c3b4f55ae858e42bdba7215d2fc4a4, type: 3}
+  - {fileID: -6810088229416600740, guid: 4d937e9b37b6dec47ac657fdfc649cec, type: 3}
+  - {fileID: 1478485091200059108, guid: b923723986338994ca9c5f083b07c17f, type: 3}
+  - {fileID: 4933082705525273756, guid: 1267c05cde3f97449bc6c0d279a14e80, type: 3}
+  - {fileID: 5624830614314214479, guid: 82a12396ba8c2b141a80b8e3f3f91cdb, type: 3}
+  - {fileID: -2332487093740117612, guid: 42e553e166ce4564d8b22df709a33355, type: 3}
+  - {fileID: -5092087872223376328, guid: 1e94b4e1662ace6478a2458c32cb0c6f, type: 3}
+  - {fileID: 474897603170174661, guid: e49bd7c164030ff47a49aee899d5af8e, type: 3}
+  - {fileID: 5040260290970418215, guid: 10ca8fd654e7a1a4d81290378199aacc, type: 3}
+  - {fileID: -5550507208105563168, guid: 41f8ff05f936a2b45b66407472426c01, type: 3}
   _poolSize: 30
 --- !u!4 &1995028051
 Transform:
