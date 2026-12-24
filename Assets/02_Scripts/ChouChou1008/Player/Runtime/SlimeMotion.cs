@@ -40,6 +40,20 @@ namespace GravityCollect
         [Tooltip("Destroy the GameObject this many seconds after the death animation ends (0 = keep the puddle).")]
         public float destroyAfterDeath = 0f;
 
+        // 화면 밖으로 잘리지 않게 하는 연출 제한 (로비 쇼케이스 전용, 기본값은 제한 없음)
+        float _restTop, _maxRise = float.PositiveInfinity, _maxSpread = float.PositiveInfinity;
+
+        /// <summary>
+        /// 점프 중 늘어남/뾰족해짐/점프 높이를 합친 상승량이 maxRise를 넘지 않게 부드럽게 줄이고, 옆 퍼짐을 maxSpread 배율로 제한한다.
+        /// restTop: Visual 기준 젤리 꼭대기 높이 (모델 단위)
+        /// </summary>
+        public void SetFrameLimit(float restTop, float maxRise, float maxSpread)
+        {
+            _restTop = restTop;
+            _maxRise = Mathf.Max(0.01f, maxRise);
+            _maxSpread = Mathf.Max(1f, maxSpread);
+        }
+
         public event System.Action Splashed;
         public event System.Action Died;
 
@@ -115,8 +129,22 @@ namespace GravityCollect
         {
             Transform v = _slime.visual;
             if (v == null) return;
-            v.localScale = Vector3.Scale(_baseScale, new Vector3(scaleXZ, scaleY, scaleXZ));
-            v.localPosition = _basePos + Vector3.up * (useClipHop ? hop * _baseScale.y * jumpHeight : 0f);   // ★
+            float sy = scaleY, sxz = Mathf.Min(scaleXZ, _maxSpread), drop = tip;
+            float lift = useClipHop ? hop * _baseScale.y * jumpHeight : 0f;   // ★
+            if (!float.IsPositiveInfinity(_maxRise))
+            {
+                // 0.42 = 셰이더 SlimeDeform에서 _Tip이 꼭대기를 끌어올리는 양
+                float rise = (_restTop + Mathf.Max(0f, drop) * 0.42f) * sy + lift - _restTop;
+                if (rise > 0f)
+                {
+                    float k = _maxRise / (_maxRise + rise);   // 결과 상승량은 항상 _maxRise 미만
+                    lift *= k;
+                    drop *= k;
+                    if (sy > 1f) sy = 1f + (sy - 1f) * k;
+                }
+            }
+            v.localScale = Vector3.Scale(_baseScale, new Vector3(sxz, sy, sxz));
+            v.localPosition = _basePos + Vector3.up * lift;
             _slime.faceOverride = face >= 0f ? Mathf.RoundToInt(face) : -1;
 
             if (_renderer == null) return;
@@ -124,7 +152,7 @@ namespace GravityCollect
             for (int i = 0; i < n; i++)
             {
                 _renderer.GetPropertyBlock(_block, i);
-                _block.SetFloat(TipId, tip);
+                _block.SetFloat(TipId, drop);
                 _block.SetFloat(LeanId, lean);
                 _block.SetFloat(GrayId, gray);
                 _block.SetFloat(FlashId, flash);
