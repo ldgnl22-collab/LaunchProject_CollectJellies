@@ -42,5 +42,6 @@ public enum EPopupType
     StageConfirm = 2,
     Notice = 3,
     ClearResult = 4,
-    FailResult = 5
+    FailResult = 5,
+    ForceUpdate = 6
 }
