@@ -28,6 +28,13 @@ public class UIManager : Singleton<UIManager>
     public int SelectedStageIndex => _selectedStageIndex;
     public int SelectedSkinIndex => _selectedSkinIndex;
 
+    /// <summary> 앱 업데이트 확인 완료 여부 (안드로이드 실기기 외에는 즉시 완료) </summary>
+    public bool IsUpdateCheckDone { get; private set; }
+    /// <summary> 업데이트 확인 결과 강제 업데이트가 필요한지 여부 </summary>
+    public bool IsUpdateRequired { get; private set; }
+    /// <summary> 업데이트 확인 완료 시 호출 (인자: 강제 업데이트 필요 여부) </summary>
+    public event System.Action<bool> OnUpdateCheckFinished;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -40,6 +47,10 @@ public class UIManager : Singleton<UIManager>
 
         SetSingleton();
         LoadLocalUISettings();
+
+#if !(UNITY_ANDROID && !UNITY_EDITOR)
+        IsUpdateCheckDone = true;
+#endif
     }
 
     private void Start()
@@ -47,6 +58,19 @@ public class UIManager : Singleton<UIManager>
 #if UNITY_ANDROID && !UNITY_EDITOR
         StartCoroutine(CheckForUpdate());
 #endif
+    }
+
+    private void FinishUpdateCheck(bool isUpdateRequired)
+    {
+        IsUpdateRequired = isUpdateRequired;
+        IsUpdateCheckDone = true;
+
+        if (isUpdateRequired && PopupManager.Instance != null)
+        {
+            PopupManager.Instance.ShowPopup(EPopupType.ForceUpdate);
+        }
+
+        OnUpdateCheckFinished?.Invoke(isUpdateRequired);
     }
 
     private void OnEnable()
@@ -201,49 +225,30 @@ public class UIManager : Singleton<UIManager>
         catch (System.Exception ex)
         {
             Debug.LogWarning($"[UIManager] 업데이트 매니저 초기화 실패: {ex.Message}");
+            FinishUpdateCheck(false);
             yield break;
         }
 
         yield return appUpdateInfoOperation;
 
-        if (appUpdateInfoOperation.IsSuccessful)
+        if (!appUpdateInfoOperation.IsSuccessful)
         {
-            AppUpdateInfo appUpdateInfoResult = appUpdateInfoOperation.GetResult();
-
-            if (appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateAvailable)
-            {
-                AppUpdateOptions appUpdateOptions = AppUpdateOptions.ImmediateAppUpdateOptions();
-                AppUpdateRequest startUpdateRequest = appUpdateManager.StartUpdate(appUpdateInfoResult, appUpdateOptions);
-
-                while (!startUpdateRequest.IsDone)
-                {
-                    if (startUpdateRequest.Status == AppUpdateStatus.Downloading)
-                    {
-                        Debug.Log("업데이트 다운로드 진행중");
-                    }
-                    else if (startUpdateRequest.Status == AppUpdateStatus.Downloaded)
-                    {
-                        Debug.Log("다운로드가 완료");
-                    }
-
-                    yield return null;
-                }
-
-                PlayAsyncOperation<VoidResult, AppUpdateErrorCode> result = appUpdateManager.CompleteUpdate();
-                while (!result.IsDone)
-                {
-                    yield return new WaitForEndOfFrame();
-                }
-            }
-            else if (appUpdateInfoResult.UpdateAvailability == UpdateAvailability.UpdateNotAvailable)
-            {
-                Debug.Log("업데이트가 없습니다");
-            }
-        }
-        else
-        {
+            // 스토어 외 설치(APK 직접 설치) 등으로 확인 불가 시 게임 진행 허용
             Debug.LogWarning($"[UIManager] 업데이트 확인 실패: {appUpdateInfoOperation.Error}");
+            FinishUpdateCheck(false);
+            yield break;
         }
+
+        UpdateAvailability availability = appUpdateInfoOperation.GetResult().UpdateAvailability;
+        bool isUpdateRequired = availability == UpdateAvailability.UpdateAvailable
+                                || availability == UpdateAvailability.DeveloperTriggeredUpdateInProgress;
+
+        if (!isUpdateRequired)
+        {
+            Debug.Log("업데이트가 없습니다");
+        }
+
+        FinishUpdateCheck(isUpdateRequired);
     }
 #endif
 }

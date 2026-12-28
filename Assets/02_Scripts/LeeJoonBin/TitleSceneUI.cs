@@ -22,6 +22,43 @@ public class TitleSceneUI : MonoBehaviour
         {
             WindowManager.Instance.ShowWindow(EWindowType.Title);
         }
+
+        BindUpdateCheck();
+    }
+
+    private void OnDestroy()
+    {
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.OnUpdateCheckFinished -= HandleUpdateCheckFinished;
+        }
+    }
+
+    /// <summary> 업데이트 확인이 끝나기 전에는 게임 시작 버튼 잠금 </summary>
+    private void BindUpdateCheck()
+    {
+        UIManager uiManager = UIManager.Instance;
+        if (uiManager == null || uiManager.IsUpdateCheckDone)
+        {
+            SetGameStartInteractable(uiManager == null || !uiManager.IsUpdateRequired);
+            return;
+        }
+
+        SetGameStartInteractable(false);
+        uiManager.OnUpdateCheckFinished += HandleUpdateCheckFinished;
+    }
+
+    private void HandleUpdateCheckFinished(bool isUpdateRequired)
+    {
+        SetGameStartInteractable(!isUpdateRequired);
+    }
+
+    private void SetGameStartInteractable(bool interactable)
+    {
+        if (_gameStartBtn != null)
+        {
+            _gameStartBtn.interactable = interactable;
+        }
     }
 
     /// <summary> 게임 시작 버튼 클릭 시 로딩 연출과 함께 로비 씬으로 이동 </summary>

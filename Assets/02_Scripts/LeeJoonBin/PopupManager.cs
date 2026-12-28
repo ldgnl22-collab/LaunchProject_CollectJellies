@@ -10,6 +10,7 @@ public class PopupManager : Singleton<PopupManager>
     [SerializeField] private GameObject _noticePopupObj;
     [SerializeField] private GameObject _clearResultPopupObj;
     [SerializeField] private GameObject _failResultPopupObj;
+    [SerializeField] private GameObject _forceUpdatePopupObj;
 
     private readonly Dictionary<EPopupType, IUIView> _popupMap = new Dictionary<EPopupType, IUIView>();
     private readonly List<EPopupType> _openPopupStack = new List<EPopupType>();
@@ -128,6 +129,7 @@ public class PopupManager : Singleton<PopupManager>
         RegisterLegacyPopup(EPopupType.Notice, source._noticePopupObj);
         RegisterLegacyPopup(EPopupType.ClearResult, source._clearResultPopupObj);
         RegisterLegacyPopup(EPopupType.FailResult, source._failResultPopupObj);
+        RegisterLegacyPopup(EPopupType.ForceUpdate, source._forceUpdatePopupObj);
     }
 
     private void RegisterLegacyPopup(EPopupType popupType, GameObject popupObj)
